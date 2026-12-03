@@ -80,6 +80,50 @@ button.btn:disabled{opacity:.4;cursor:default}
 .card .m{font-size:11px;color:var(--sub);line-height:1.8}
 .card .acts{display:flex;gap:6px;margin-top:10px}
 .card .acts button{flex:1}
+.card .ph{transition:opacity .2s}
+.card .ph:active{opacity:.7}
+.card .body .t{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;line-height:1.6}
+.filterbar{display:flex;justify-content:space-between;align-items:center;margin:0 0 18px;font-size:11.5px;color:var(--sub);letter-spacing:.08em}
+.linkbtn{border:0;background:none;font:inherit;color:var(--sub);letter-spacing:.08em;padding:6px 0;cursor:pointer}
+.linkbtn.on{color:var(--ink)}
+.toolbar[hidden]{display:none}
+/* 服の詳細ページ（右からスライドして重なる） */
+.detail{position:fixed;inset:0;z-index:30;background:var(--bg);overflow-y:auto;-webkit-overflow-scrolling:touch;
+  transform:translateX(100%);transition:transform .32s cubic-bezier(.2,.7,.2,1);visibility:hidden}
+.detail.on{transform:none;visibility:visible}
+.detail .top{position:sticky;top:0;z-index:2;background:var(--bg);display:flex;justify-content:space-between;align-items:center;padding:14px 18px;padding-top:calc(14px + env(safe-area-inset-top))}
+.detail .top button{border:0;background:none;font:inherit;font-size:13px;letter-spacing:.1em;color:var(--ink);padding:6px 4px;cursor:pointer}
+.detail .hero{height:min(100vw,40vh);width:100%;background:var(--soft);display:flex;align-items:center;justify-content:center;color:var(--sub);letter-spacing:.16em}
+.detail .hero img{width:100%;height:100%;object-fit:cover}
+.detail .hero img.cut{object-fit:contain;padding:12%;filter:drop-shadow(0 6px 10px rgba(60,50,40,.14))}
+.detail .inner{max-width:560px;margin:0 auto;padding:18px 24px calc(48px + env(safe-area-inset-bottom))}
+.detail .cat{font-size:11px;color:var(--sub);letter-spacing:.16em}
+.detail h2{margin:4px 0 2px;font-size:18px;letter-spacing:.1em}
+.detail .brand{font-size:12.5px;color:var(--sub)}
+.detail .stats{display:grid;grid-template-columns:repeat(3,1fr);margin:16px 0 20px;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.detail .stats div{padding:10px 4px;text-align:center}
+.detail .stats div + div{border-left:1px solid var(--line)}
+.detail .stats b{display:block;font-size:18px;font-weight:400;font-variant-numeric:tabular-nums}
+.detail .stats span{font-size:10.5px;color:var(--sub);letter-spacing:.08em}
+.detail dl{display:grid;grid-template-columns:7em 1fr;margin:0;font-size:13px}
+.detail dt{color:var(--sub);font-size:11.5px;letter-spacing:.08em;padding:11px 0;border-bottom:1px solid var(--line)}
+.detail dd{margin:0;padding:11px 0;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
+.detail .acts{display:flex;gap:10px;margin-top:28px}
+.detail .acts .btn{flex:1}
+/* スライドで記録するボタン */
+.swipe{position:relative;height:56px;background:var(--soft);user-select:none;-webkit-user-select:none;overflow:hidden;margin-top:6px}
+.swipe .fillbg{position:absolute;inset:0 auto 0 0;width:0;background:var(--ink);opacity:.1}
+.swipe .label{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:13px;letter-spacing:.2em;color:var(--sub);pointer-events:none;transition:opacity .2s}
+.swipe .knob{position:absolute;top:4px;left:4px;width:48px;height:48px;background:var(--ink);color:var(--bg);display:flex;align-items:center;justify-content:center;
+  touch-action:none;cursor:grab;font-size:18px;line-height:1;outline-offset:3px}
+.swipe .knob:active{cursor:grabbing}
+.swipe.anim .knob{transition:transform .28s cubic-bezier(.2,.7,.2,1)}
+.swipe.anim .fillbg{transition:width .28s cubic-bezier(.2,.7,.2,1)}
+.swipe.done{background:var(--ink)}
+.swipe.done .label{color:var(--bg)}
+.swipe.done .knob{background:var(--bg);color:var(--ink);left:auto;right:4px;transform:none!important}
+.swipe-note{display:flex;justify-content:space-between;align-items:center;font-size:11px;color:var(--sub);margin-top:6px;min-height:28px}
+@media (prefers-reduced-motion: reduce){.detail,.swipe.anim .knob,.swipe.anim .fillbg{transition:none}}
 .panel{background:var(--card);padding:22px 20px;margin-bottom:18px}
 .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:1px;margin-bottom:18px;background:var(--line);border:1px solid var(--line)}
 .kpi{background:var(--card);padding:18px 16px}
@@ -136,7 +180,8 @@ pre.out{white-space:pre-wrap;background:var(--bg);padding:14px;font-family:inher
 <main>
   <!-- クローゼット -->
   <section class="view on" id="v-closet">
-    <div class="toolbar">
+    <div class="filterbar"><span id="listCount"></span><button type="button" class="linkbtn" id="filterToggle">絞り込み・並び替え</button></div>
+    <div class="toolbar" id="toolbar" hidden>
       <input id="q" type="search" placeholder="ブランド・名前・色で検索">
       <select id="fCat"><option value="">すべてのカテゴリ</option></select>
       <div class="cats" id="catTabs"></div>
@@ -239,6 +284,11 @@ pre.out{white-space:pre-wrap;background:var(--bg);padding:14px;font-family:inher
 </main>
 
 <button class="fab" id="fab" title="服を登録">＋</button>
+
+<div class="detail" id="detail" aria-hidden="true">
+  <div class="top"><button type="button" id="detailBack">‹ 戻る</button><button type="button" id="detailEdit">編集</button></div>
+  <div id="detailBody"></div>
+</div>
 
 <nav class="tabs">
   <button data-v="closet" class="on"><svg viewBox="0 0 24 24"><path d="M12 7.5a1.8 1.8 0 1 1 1.8 1.8c-.9.3-1.8.8-1.8 1.7v.7"/><path d="M3 18.5 12 12l9 6.5H3z"/></svg>クローゼット</button>
@@ -515,6 +565,7 @@ function renderCloset(){
   };
   list.sort(sorters[so]);
   const box = $('#items');
+  $('#listCount').textContent = `${list.length}着`;
   if (!list.length){
     box.innerHTML = items.length
       ? `<div class="empty" style="grid-column:1/-1">条件に合う服がありません</div>`
@@ -525,19 +576,13 @@ function renderCloset(){
     const lw = lastWear(it), d = daysSince(lw);
     const st = {listed:'出品中', sold:'売却済み', gone:'手放した'}[it.status];
     return `<div class="card">
-      <div class="ph" data-edit="${it.id}">${it.photo ? `<img src="${it.photo}" alt=""${isCut(it) ? ' class="cut"' : ''}>` : icon(it)}${st ? `<span class="badge">${st}</span>` : ''}</div>
-      <div class="body">
-        <div class="t">${esc(it.name)}</div>
-        <div class="m">${esc(it.brand || 'ブランド未入力')}${it.color ? ' ・ ' + esc(it.color) : ''}</div>
-        <div class="m">着用 ${wearCount(it)}回 ・ ${lw ? (d === 0 ? '今日' : d + '日前') : '未着用'}</div>
-        <div class="m">${yen(it.price)}${cpw(it) ? `（1回 ${yen(cpw(it))}）` : ''}</div>
-        ${isOwn(it) ? `<div class="acts"><button class="btn small primary" data-wear="${it.id}">今日着た</button></div>` : ''}
-      </div></div>`;
+      <div class="ph" data-detail="${it.id}" role="button" tabindex="0" aria-label="${esc(it.name)}の詳細">${it.photo ? `<img src="${it.photo}" alt=""${isCut(it) ? ' class="cut"' : ''}>` : icon(it)}${st ? `<span class="badge">${st}</span>` : ''}</div>
+      <div class="body"><div class="t">${esc(it.name)}</div></div></div>`;
   }).join('');
 }
 
 function renderAll(){
-  renderHeader(); renderCloset();
+  renderHeader(); renderCloset(); if (detailId) renderDetail();
   if ($('#v-review').classList.contains('on')) renderReview();
   if ($('#v-money').classList.contains('on')) renderMoney();
   $('#brandList').innerHTML = [...new Set(items.map(i => i.brand).filter(Boolean))].map(b => `<option value="${esc(b)}">`).join('');
@@ -754,7 +799,7 @@ function liHTML(it, extra = ''){
     ${it.photo ? `<img class="thumb${isCut(it) ? ' cut' : ''}" src="${it.photo}" alt="">` : `<div class="thumb">${icon(it)}</div>`}
     <div class="grow"><div class="t">${esc(it.name)}</div>
       <div class="muted">${esc(it.brand||'')} ${esc(it.color||'')} ・ 着用${wearCount(it)}回 ・ ${lw ? `最終 ${lw}` : '未着用'} ・ ${yen(it.price)}</div>${extra}</div>
-    <button class="btn small" data-edit="${it.id}">詳細</button></div>`;
+    <button class="btn small" data-detail="${it.id}">詳細</button></div>`;
 }
 
 // ===================== 月1見直し =====================
@@ -966,6 +1011,89 @@ window.closetLoadDemoIfEmpty = async () => { await window.closetReady; if (!item
 $('#demoBtn').onclick = loadDemo;
 $('#demoClear').onclick = () => { if (confirm('サンプルの服をすべて削除しますか？（自分で登録した服は残ります）')) clearDemo(); };
 
+// ===================== 服の詳細ページ =====================
+let detailId = null;
+function openDetail(id, push = true){
+  detailId = id; renderDetail();
+  const d = $('#detail'); d.scrollTop = 0; d.classList.add('on'); d.setAttribute('aria-hidden', 'false');
+  if (push) try { history.pushState({detail: id}, ''); } catch {}
+}
+function closeDetail(fromPop = false){
+  if (!detailId) return;
+  detailId = null; const d = $('#detail'); d.classList.remove('on'); d.setAttribute('aria-hidden', 'true');
+  if (!fromPop) try { if (history.state?.detail) history.back(); } catch {}
+}
+addEventListener('popstate', () => { if (detailId) closeDetail(true); });
+$('#detailBack').onclick = () => closeDetail();
+$('#detailEdit').onclick = () => { const it = items.find(i => i.id === detailId); if (it) openEditor(it); };
+
+function renderDetail(){
+  const it = items.find(i => i.id === detailId);
+  if (!it){ closeDetail(); return; }
+  const lw = lastWear(it), d = daysSince(lw), wornToday = (it.wears || []).includes(today());
+  const st = {own:'手元にある', listed:'出品中', sold:'売却済み', gone:'手放した'}[it.status || 'own'];
+  const rows = [
+    ['ブランド', it.brand], ['カテゴリ', it.category], ['色', it.color], ['サイズ', it.size], ['素材', it.material],
+    ['購入日', it.purchaseDate], ['購入場所', it.shop], ['金額', it.price != null ? yen(it.price) : ''], ['1回あたり', cpw(it) ? yen(cpw(it)) : ''],
+    ['使用感', it.condition], ['シーズン', it.season], ['ステータス', st], ['売れた金額', it.soldPrice != null ? yen(it.soldPrice) : ''], ['メモ', it.memo],
+  ].filter(r => r[1] !== '' && r[1] != null);
+  const hist = (it.wears || []).slice().sort().reverse();
+  $('#detailBody').innerHTML = `
+    <div class="hero">${it.photo ? `<img src="${it.photo}" alt=""${isCut(it) ? ' class="cut"' : ''}>` : icon(it)}</div>
+    <div class="inner">
+      <div class="cat">${esc(it.category || '')}</div>
+      <h2>${esc(it.name)}</h2>
+      <div class="brand">${esc([it.brand, it.color].filter(Boolean).join(' ・ '))}</div>
+      <div class="stats">
+        <div><b>${wearCount(it)}</b><span>着用回数</span></div>
+        <div><b>${lw ? (d === 0 ? '今日' : d + '日前') : '—'}</b><span>最後に着た日</span></div>
+        <div><b>${cpw(it) ? yen(cpw(it)) : '—'}</b><span>1回あたり</span></div>
+      </div>
+      ${isOwn(it) ? `
+      <h3 style="margin-top:0">着用</h3>
+      <div class="swipe${wornToday ? ' done' : ''}" id="swipe">
+        <div class="fillbg"></div>
+        <div class="label">${wornToday ? '今日の着用を記録しました' : '右へスライドして記録'}</div>
+        <div class="knob" role="button" tabindex="0" aria-label="右へスライドして今日の着用を記録">${wornToday ? '✓' : '›'}</div>
+      </div>
+      <div class="swipe-note"><span>${wornToday ? today().replace(/-/g, '.') : '今日着た服を記録します'}</span>${wornToday ? '<button type="button" class="linkbtn" id="undoWear">取り消す</button>' : ''}</div>` : ''}
+      <h3>詳細</h3>
+      <dl>${rows.map(([k, v]) => `<dt>${k}</dt><dd>${esc(v)}</dd>`).join('')}</dl>
+      <h3>着用履歴</h3>
+      <div class="history" style="max-height:none">${hist.length ? hist.slice(0, 30).map(x => `<span class="tag">${x.replace(/-/g, '.')}</span>`).join('') + (hist.length > 30 ? ` ほか${hist.length - 30}回` : '') : 'まだ着用記録がありません'}</div>
+      <div class="acts">
+        <button type="button" class="btn" id="detailEdit2">編集する</button>
+        ${isOwn(it) ? `<button type="button" class="btn" data-sell="${it.id}">出品文を作る</button>` : ''}
+      </div>
+    </div>`;
+  $('#detailEdit2').onclick = () => openEditor(it);
+  const u = $('#undoWear');
+  if (u) u.onclick = async () => { it.wears = it.wears.filter(x => x !== today()); await dbPut(it); renderAll(); toast('今日の着用記録を取り消しました'); };
+  if (isOwn(it) && !wornToday) bindSwipe($('#swipe'), () => addWear(it.id));
+}
+
+// 右へスライドしきったら onDone を呼ぶ。途中で離したら元に戻る
+function bindSwipe(el, onDone){
+  const knob = el.querySelector('.knob'), fill = el.querySelector('.fillbg'), label = el.querySelector('.label');
+  let startX = 0, x = 0, dragging = false;
+  const max = () => el.clientWidth - knob.offsetWidth - 8;
+  const set = v => { x = Math.max(0, Math.min(max(), v)); knob.style.transform = `translateX(${x}px)`; fill.style.width = (x + knob.offsetWidth + 4) + 'px'; label.style.opacity = String(1 - x / max() * 1.4); };
+  const finish = () => {
+    el.classList.add('anim');
+    if (x >= max() * 0.85){
+      set(max()); el.classList.add('done'); knob.textContent = '✓'; label.textContent = '今日の着用を記録しました'; label.style.opacity = '1';
+      try { navigator.vibrate?.(12); } catch {}
+      setTimeout(onDone, 260);
+    } else set(0);
+    setTimeout(() => el.classList.remove('anim'), 300);
+  };
+  knob.addEventListener('pointerdown', e => { dragging = true; startX = e.clientX - x; el.classList.remove('anim'); knob.setPointerCapture(e.pointerId); });
+  knob.addEventListener('pointermove', e => { if (dragging) set(e.clientX - startX); });
+  knob.addEventListener('pointerup', () => { if (!dragging) return; dragging = false; finish(); });
+  knob.addEventListener('pointercancel', () => { dragging = false; el.classList.add('anim'); set(0); });
+  knob.addEventListener('keydown', e => { if (e.key === 'ArrowRight' || e.key === 'Enter' || e.key === ' '){ e.preventDefault(); set(max()); finish(); } });
+}
+
 // ===================== イベント =====================
 document.querySelectorAll('nav.tabs button').forEach(b => b.onclick = () => {
   document.querySelectorAll('nav.tabs button').forEach(x => x.classList.toggle('on', x === b));
@@ -976,8 +1104,9 @@ document.querySelectorAll('nav.tabs button').forEach(b => b.onclick = () => {
   window.scrollTo(0, 0);
 });
 document.body.addEventListener('click', e => {
-  const t = e.target.closest('[data-edit],[data-wear],[data-keep],[data-sell]'); if (!t) return;
+  const t = e.target.closest('[data-detail],[data-edit],[data-wear],[data-keep],[data-sell]'); if (!t) return;
   const find = id => items.find(i => i.id === id);
+  if (t.dataset.detail) openDetail(t.dataset.detail);
   if (t.dataset.edit) openEditor(find(t.dataset.edit));
   if (t.dataset.wear) addWear(t.dataset.wear);
   if (t.dataset.sell) openSell(find(t.dataset.sell));
@@ -987,6 +1116,8 @@ document.body.addEventListener('click', e => {
   })();
 });
 $('#fab').onclick = () => openEditor(null);
+$('#filterToggle').onclick = () => { const tb = $('#toolbar'); tb.hidden = !tb.hidden; $('#filterToggle').classList.toggle('on', !tb.hidden); };
+$('#items').addEventListener('keydown', e => { const t = e.target.closest('[data-detail]'); if (t && (e.key === 'Enter' || e.key === ' ')){ e.preventDefault(); openDetail(t.dataset.detail); } });
 ['#q','#fCat','#fStatus','#sort'].forEach(s => $(s).addEventListener('input', renderCloset));
 
 // ===================== 起動 =====================

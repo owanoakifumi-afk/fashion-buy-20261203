@@ -197,6 +197,11 @@ pre.out{white-space:pre-wrap;background:var(--bg);border:1px solid var(--line);b
       </div>
     </div>
     <div class="panel">
+      <h3 style="margin-top:0">サンプルデータ</h3>
+      <p class="muted">使い心地を試すためのダミーの服（15着・着用履歴つき）を入れます。自分の服を登録したら削除できます。</p>
+      <div class="row"><button class="btn" id="demoBtn">サンプルを入れる</button><button class="btn danger" id="demoClear">サンプルを削除</button></div>
+    </div>
+    <div class="panel">
       <h3 style="margin-top:0">カテゴリ</h3>
       <p class="muted">カンマ区切りで編集できます。</p>
       <textarea id="catEdit"></textarea>
@@ -409,7 +414,7 @@ function renderCloset(){
   if (!list.length){
     box.innerHTML = items.length
       ? `<div class="empty" style="grid-column:1/-1">条件に合う服がありません</div>`
-      : `<div class="empty" style="grid-column:1/-1"><div class="big">👗</div><p>まだ服が登録されていません。<br>右下の「＋」から1着ずつ登録しましょう。<br>タグも撮ると、AIがブランドや素材を読み取ります。</p></div>`;
+      : `<div class="empty" style="grid-column:1/-1"><div class="big">👗</div><p>まだ服が登録されていません。<br>右下の「＋」から1着ずつ登録しましょう。<br>タグも撮ると、AIがブランドや素材を読み取ります。</p><button class="btn" onclick="loadDemo()">サンプルの服で試してみる</button></div>`;
     return;
   }
   box.innerHTML = list.map(it => {
@@ -667,7 +672,7 @@ $('#aiSell').onclick = async () => {
   const st = $('#sellStatus'); st.textContent = '🤖 作成中…';
   try {
     const content = [];
-    if (sellItem.photo) content.push(imgBlock(sellItem.photo));
+    if (sellItem.photo?.startsWith('data:image/jpeg')) content.push(imgBlock(sellItem.photo));
     content.push({type:'text', text:
 `フリマアプリ（メルカリ等）の出品文を作ってください。下書きと写真をもとに、事実は変えずに、魅力が伝わるよう自然に整えてください。
 1行目はタイトル（40文字以内、ブランド・アイテム・色・サイズを含める）。その後に説明文。ハッシュタグを最後に3〜5個。
@@ -752,6 +757,73 @@ $('#importFile').onchange = async e => {
   e.target.value = '';
 };
 
+// ===================== サンプルデータ =====================
+function garmentSVG(kind, fill){
+  const bg = '#f3ece4', line = 'rgba(0,0,0,.18)';
+  const shapes = {
+    tee: `<path d="M70 40 L100 30 Q120 45 140 30 L170 40 L195 75 L170 90 L165 80 L165 200 L75 200 L75 80 L70 90 L45 75 Z"/>`,
+    knit: `<path d="M70 40 L100 30 Q120 55 140 30 L170 40 L200 150 L180 155 L165 85 L165 200 L75 200 L75 85 L60 155 L40 150 Z"/><g stroke="${line}" stroke-width="3">${[90,105,120,135,150].map(x=>`<line x1="${x}" y1="70" x2="${x}" y2="195"/>`).join('')}</g>`,
+    shirt: `<path d="M72 40 L102 30 L120 50 L138 30 L168 40 L198 150 L178 155 L165 85 L165 200 L75 200 L75 85 L62 155 L42 150 Z"/><path d="M102 30 L120 50 L138 30 L130 62 L120 52 L110 62 Z" fill="#fff" opacity=".7"/><g fill="${line}">${[75,100,125,150,175].map(y=>`<circle cx="120" cy="${y}" r="3"/>`).join('')}</g>`,
+    outer: `<path d="M75 30 L105 22 L120 70 L135 22 L165 30 L195 165 L175 170 L168 95 L172 215 L68 215 L72 95 L65 170 L45 165 Z"/><path d="M105 22 L120 70 L135 22" fill="none" stroke="${line}" stroke-width="4"/><line x1="120" y1="70" x2="120" y2="215" stroke="${line}" stroke-width="3"/><line x1="78" y1="120" x2="162" y2="120" stroke="${line}" stroke-width="6"/>`,
+    dress: `<path d="M95 30 Q120 45 145 30 L155 40 L150 95 L195 215 L45 215 L90 95 L85 40 Z"/><line x1="90" y1="95" x2="150" y2="95" stroke="${line}" stroke-width="4"/>`,
+    pants: `<path d="M80 30 L160 30 L172 215 L130 215 L120 90 L110 215 L68 215 Z"/><line x1="80" y1="45" x2="160" y2="45" stroke="${line}" stroke-width="3"/>`,
+    skirt: `<path d="M85 45 L155 45 L195 200 L45 200 Z"/><g stroke="${line}" stroke-width="3">${[75,95,120,145,165].map(x=>`<line x1="${120+(x-120)*0.45}" y1="55" x2="${x}" y2="198"/>`).join('')}</g>`,
+    bag: `<path d="M85 85 Q85 35 120 35 Q155 35 155 85" fill="none" stroke="${fill}" stroke-width="9"/><rect x="55" y="80" width="130" height="115" rx="14"/><rect x="108" y="100" width="24" height="14" rx="3" fill="${line}"/>`,
+    shoes: `<path d="M35 150 L35 110 Q60 100 85 115 L120 130 Q160 135 185 150 L190 170 L35 170 Z"/><rect x="35" y="168" width="157" height="12" rx="5" fill="#fff" stroke="${line}"/><g stroke="${line}" stroke-width="3">${[70,82,94].map(x=>`<line x1="${x}" y1="${108+(x-70)*.35}" x2="${x+10}" y2="${120+(x-70)*.35}"/>`).join('')}</g>`,
+  };
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240"><rect width="240" height="240" fill="${bg}"/><ellipse cx="120" cy="225" rx="85" ry="7" fill="rgba(0,0,0,.08)"/><g fill="${fill}" stroke="rgba(0,0,0,.25)" stroke-width="2" stroke-linejoin="round">${shapes[kind]}</g></svg>`;
+  return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+}
+function seedDemo(){
+  const day = n => new Date(Date.now() - n * 864e5).toISOString().slice(0,10);
+  // [名前, カテゴリ, 色, 色コード, 絵, ブランド, サイズ, 素材, 購入場所, 何日前に購入, 金額, 着用回数, 最後に着たのは何日前, 状態, シーズン, ステータス, 売却額, メモ]
+  const rows = [
+    ['クルーネックTシャツ','トップス','ホワイト','#fafafa','tee','UNIQLO','M','綿100%','ユニクロ 新宿店',240,1990,26,2,'やや傷や汚れあり','春夏','own',null,'一番よく着る。首元が少しよれてきた'],
+    ['ウールVネックニット','ニット','ベージュ','#d8c2a3','knit','UNIQLO','M','ウール100%','ユニクロ オンライン',330,3990,14,6,'目立った傷や汚れなし','秋冬','own',null,'チクチクしない。手洗い可'],
+    ['ケーブル編みニット','ニット','ベージュ','#cfb48f','knit','ZARA','S','アクリル70% ウール30%','ZARA ルミネ',31,5990,1,25,'未使用に近い','秋冬','own',null,'ウィンドウショッピングで衝動買い…'],
+    ['ワイドデニムパンツ','パンツ','ブルー','#5d7fa8','pants',"Levi's",'W26','綿99% ポリウレタン1%','リーバイスストア',580,12100,42,3,'目立った傷や汚れなし','オールシーズン','own',null,'どのトップスにも合う'],
+    ['センタープレススラックス','パンツ','ブラック','#2e2e33','pants','GU','M','ポリエステル100%','GU 渋谷店',300,2990,19,9,'目立った傷や汚れなし','オールシーズン','own',null,'仕事用'],
+    ['花柄ロングワンピース','ワンピース','ネイビー','#3d4a7a','dress','SNIDEL','1','レーヨン100%','SNIDEL 公式',210,16500,2,150,'未使用に近い','春夏','own',null,'結婚式の二次会用に買ったきり'],
+    ['トレンチコート','アウター','ベージュ','#c9ad84','outer','URBAN RESEARCH','38','綿65% ポリエステル35%','アーバンリサーチ ルミネ',640,24200,16,40,'目立った傷や汚れなし','春夏','own',null,'春と秋に活躍'],
+    ['クルーネックカーディガン','ニット','ネイビー','#2f3b5c','knit','無印良品','M','綿100%','無印良品',80,4990,0,null,'新品・未使用','オールシーズン','own',null,'タグ付きのまま'],
+    ['レザースニーカー','靴','ホワイト','#f2f2f0','shoes','adidas','23.5cm','合成皮革','ABCマート',480,13200,63,1,'やや傷や汚れあり','オールシーズン','own',null,'スタンスミス。かかとがすり減り気味'],
+    ['プリーツスカート','スカート','ベージュ','#d6c3a5','skirt','IENA','36','ポリエステル100%','IENA 公式',170,6600,3,95,'目立った傷や汚れなし','春夏','own',null,'合わせるトップスに迷う'],
+    ['かごバッグ','バッグ','ナチュラル','#c8a66e','bag','Zakka','F','ラタン','雑貨店',140,3300,6,70,'目立った傷や汚れなし','春夏','own',null,''],
+    ['ストライプシャツ','シャツ・ブラウス','ブルー','#a9c1de','shirt','ZARA','S','綿100%','ZARA オンライン',270,4400,9,20,'目立った傷や汚れなし','オールシーズン','own',null,'アイロン必要'],
+    ['レザーショルダーバッグ','バッグ','ブラック','#26262a','bag','COACH','F','牛革','COACH アウトレット',760,39600,85,1,'目立った傷や汚れなし','オールシーズン','own',null,'毎日使っている'],
+    ['ボーダーカットソー','トップス','ネイビー','#34406b','tee','SAINT JAMES','T2','綿100%','セレクトショップ',400,9900,4,120,'目立った傷や汚れなし','春夏','listed',null,'似たものを2枚持っているので出品中'],
+    ['フリルブラウス','シャツ・ブラウス','グリーン','#7f9c7a','shirt','earth music&ecology','M','ポリエステル100%','駅ビル',450,5500,2,300,'未使用に近い','春夏','sold',2200,'メルカリで売却'],
+  ];
+  let seed = 7; const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647;
+  return rows.map(([name,category,color,hex,kind,brand,size,material,shop,boughtAgo,price,wears,lastAgo,condition,season,status,soldPrice,memo], i) => {
+    const w = [];
+    if (wears){
+      const first = Math.max(boughtAgo - 3, lastAgo + 1);
+      w.push(day(lastAgo));
+      while (w.length < wears){
+        const d = day(Math.round(lastAgo + rnd() * (first - lastAgo)));
+        if (!w.includes(d)) w.push(d);
+        if (w.length >= first - lastAgo) break;
+      }
+      w.sort();
+    }
+    return {id:'demo-' + (i + 1), demo:true, createdAt:new Date(Date.now() - boughtAgo * 864e5).toISOString(),
+      name, category, color, brand, size, material, shop, purchaseDate: day(boughtAgo), price, condition, season, status,
+      soldPrice, memo, wears: w, photo: garmentSVG(kind, hex), tagPhoto: null};
+  });
+}
+async function loadDemo(){
+  for (const it of seedDemo()) await dbPut(it);
+  items = await dbAll(); renderAll(); toast('サンプルの服を15着入れました');
+}
+async function clearDemo(){
+  for (const it of items.filter(i => i.demo)) await dbDel(it.id);
+  items = await dbAll(); renderAll(); toast('サンプルの服を削除しました');
+}
+window.closetLoadDemoIfEmpty = async () => { await window.closetReady; if (!items.length) await loadDemo(); };
+$('#demoBtn').onclick = loadDemo;
+$('#demoClear').onclick = () => { if (confirm('サンプルの服をすべて削除しますか？（自分で登録した服は残ります）')) clearDemo(); };
+
 // ===================== イベント =====================
 document.querySelectorAll('nav.tabs button').forEach(b => b.onclick = () => {
   document.querySelectorAll('nav.tabs button').forEach(x => x.classList.toggle('on', x === b));
@@ -776,7 +848,7 @@ $('#fab').onclick = () => openEditor(null);
 ['#q','#fCat','#fStatus','#sort'].forEach(s => $(s).addEventListener('input', renderCloset));
 
 // ===================== 起動 =====================
-(async () => {
+window.closetReady = (async () => {
   fillCatSelects();
   try { db = await openDB(); items = await dbAll(); }
   catch { toast('保存領域を開けませんでした（プライベートモードでは保存されません）'); }

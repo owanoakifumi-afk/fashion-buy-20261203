@@ -27,9 +27,36 @@ body{margin:0;background:var(--bg);color:var(--ink);
   font-size:14px;line-height:1.8;letter-spacing:.04em;-webkit-font-smoothing:antialiased;
   padding-bottom:calc(72px + env(safe-area-inset-bottom))}
 b,strong{font-weight:500}
-header{position:sticky;top:0;z-index:5;background:var(--bg);padding:22px 24px 14px;display:flex;align-items:baseline;justify-content:space-between;gap:12px}
-header h1{margin:0;font-size:15px;font-weight:500;letter-spacing:.24em}
+header{position:sticky;top:0;z-index:5;background:var(--bg);padding:18px 24px 14px 14px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.hl{display:flex;align-items:center;gap:4px;min-width:0}
+header h1{margin:0;font-size:15px;font-weight:500;letter-spacing:.24em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 header .stats{color:var(--sub);font-size:11.5px;letter-spacing:.06em;text-align:right}
+.menu{width:44px;height:44px;border:0;background:none;color:var(--ink);display:flex;align-items:center;justify-content:center;cursor:pointer;flex:none;border-radius:2px}
+.menu:active{background:var(--soft)}
+.menu svg{width:22px;height:22px;stroke:currentColor;stroke-width:1.3;stroke-linecap:round;fill:none}
+.menu[hidden]{display:none}
+/* 左から出てくるカテゴリのメニュー */
+.scrim{position:fixed;inset:0;z-index:40;background:rgba(40,36,30,.3);opacity:0;pointer-events:none;transition:opacity .28s}
+.scrim.on{opacity:1;pointer-events:auto}
+.drawer{position:fixed;top:0;bottom:0;left:0;z-index:41;width:min(300px,82vw);background:var(--bg);overflow-y:auto;
+  transform:translateX(-102%);transition:transform .3s cubic-bezier(.2,.7,.2,1);visibility:hidden;
+  padding:calc(18px + env(safe-area-inset-top)) 0 calc(28px + env(safe-area-inset-bottom))}
+.drawer.on{transform:none;visibility:visible}
+.drawer .dtop{display:flex;justify-content:space-between;align-items:center;padding:0 14px 8px 24px}
+.drawer .dtop b{font-size:13px;font-weight:500;letter-spacing:.2em}
+.drawer .close{width:44px;height:44px;border:0;background:none;color:var(--ink);font-size:22px;font-weight:300;cursor:pointer}
+.catlist{list-style:none;margin:0;padding:0}
+.catlist button{width:100%;display:flex;justify-content:space-between;align-items:center;border:0;background:none;font:inherit;font-size:14px;
+  letter-spacing:.1em;color:var(--ink);padding:14px 24px;cursor:pointer;text-align:left}
+.catlist button:active{background:var(--soft)}
+.catlist button .n{font-size:11.5px;color:var(--sub);font-variant-numeric:tabular-nums}
+.catlist button.on{font-weight:500}
+.catlist button.on::before{content:"";position:absolute;left:0;width:2px;height:22px;background:var(--ink)}
+.catlist li{position:relative}
+.catlist button.empty-cat{color:var(--sub)}
+.drawer .sec{padding:8px 24px 0;margin-top:14px;border-top:1px solid var(--line)}
+.drawer .sec label.f{margin-top:14px}
+@media (prefers-reduced-motion: reduce){.drawer,.scrim{transition:none}}
 main{max-width:960px;margin:0 auto;padding:8px 24px 32px}
 nav.tabs{position:fixed;bottom:0;left:0;right:0;z-index:10;display:flex;background:var(--bg);
   border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
@@ -173,33 +200,16 @@ pre.out{white-space:pre-wrap;background:var(--bg);padding:14px;font-family:inher
 </head>
 <body>
 <header>
-  <h1>クローゼット</h1>
-  <div class="stats" id="hdrStats"></div>
+  <div class="hl">
+    <button type="button" class="menu" id="menuBtn" aria-label="服の種類を選ぶ" aria-controls="drawer" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+    <h1 id="hdrTitle">クローゼット</h1>
+  </div>
 </header>
 
 <main>
   <!-- クローゼット -->
   <section class="view on" id="v-closet">
-    <div class="filterbar"><span id="listCount"></span><button type="button" class="linkbtn" id="filterToggle">絞り込み・並び替え</button></div>
-    <div class="toolbar" id="toolbar" hidden>
-      <input id="q" type="search" placeholder="ブランド・名前・色で検索">
-      <select id="fCat"><option value="">すべてのカテゴリ</option></select>
-      <div class="cats" id="catTabs"></div>
-      <select id="fStatus">
-        <option value="own">手元にある服</option>
-        <option value="listed">出品中</option>
-        <option value="gone">売却・手放した</option>
-        <option value="">すべて</option>
-      </select>
-      <select id="sort">
-        <option value="new">登録が新しい順</option>
-        <option value="wearAsc">着用回数が少ない順</option>
-        <option value="wearDesc">着用回数が多い順</option>
-        <option value="last">最後に着たのが古い順</option>
-        <option value="price">金額が高い順</option>
-        <option value="cpw">着用単価が高い順</option>
-      </select>
-    </div>
+    <div class="filterbar"><span id="listCount"></span><span id="hdrStats"></span></div>
     <div class="items" id="items"></div>
   </section>
 
@@ -284,6 +294,33 @@ pre.out{white-space:pre-wrap;background:var(--bg);padding:14px;font-family:inher
 </main>
 
 <button class="fab" id="fab" title="服を登録">＋</button>
+
+<div class="scrim" id="scrim"></div>
+<aside class="drawer" id="drawer" aria-hidden="true" aria-label="服の種類">
+  <div class="dtop"><b>服の種類</b><button type="button" class="close" id="drawerClose" aria-label="閉じる">×</button></div>
+  <select id="fCat" hidden><option value="">すべて</option></select>
+  <ul class="catlist" id="catList"></ul>
+  <div class="sec">
+    <label class="f" for="q">さがす</label>
+    <input id="q" type="search" placeholder="ブランド・名前・色">
+    <label class="f" for="fStatus">表示する服</label>
+    <select id="fStatus">
+        <option value="own">手元にある服</option>
+        <option value="listed">出品中</option>
+        <option value="gone">売却・手放した</option>
+        <option value="">すべて</option>
+      </select>
+    <label class="f" for="sort">並び順</label>
+    <select id="sort">
+        <option value="new">登録が新しい順</option>
+        <option value="wearAsc">着用回数が少ない順</option>
+        <option value="wearDesc">着用回数が多い順</option>
+        <option value="last">最後に着たのが古い順</option>
+        <option value="price">金額が高い順</option>
+        <option value="cpw">着用単価が高い順</option>
+      </select>
+  </div>
+</aside>
 
 <div class="detail" id="detail" aria-hidden="true">
   <div class="top"><button type="button" id="detailBack">‹ 戻る</button><button type="button" id="detailEdit">編集</button></div>
@@ -541,7 +578,7 @@ function renderHeader(){
   const own = items.filter(isOwn);
   const ym = today().slice(0,7);
   const month = items.filter(i => (i.purchaseDate || '').startsWith(ym)).reduce((a,i) => a + (+i.price || 0), 0);
-  $('#hdrStats').textContent = `手元に ${own.length} 着 ・ 今月の購入 ${yen(month)}`;
+  $('#hdrStats').textContent = `今月の購入 ${yen(month)}`;
 }
 
 function renderCloset(){
@@ -565,7 +602,7 @@ function renderCloset(){
   };
   list.sort(sorters[so]);
   const box = $('#items');
-  $('#listCount').textContent = `${list.length}着`;
+  $('#listCount').textContent = `${fc ? fc + '  ' : ''}${list.length}着`;
   if (!list.length){
     box.innerHTML = items.length
       ? `<div class="empty" style="grid-column:1/-1">条件に合う服がありません</div>`
@@ -582,7 +619,7 @@ function renderCloset(){
 }
 
 function renderAll(){
-  renderHeader(); renderCloset(); if (detailId) renderDetail();
+  renderHeader(); renderCloset(); renderCatList(); if (detailId) renderDetail();
   if ($('#v-review').classList.contains('on')) renderReview();
   if ($('#v-money').classList.contains('on')) renderMoney();
   $('#brandList').innerHTML = [...new Set(items.map(i => i.brand).filter(Boolean))].map(b => `<option value="${esc(b)}">`).join('');
@@ -593,16 +630,59 @@ function fillCatSelects(){
   $('#fCat').innerHTML = `<option value="">すべてのカテゴリ</option>` + opts;
   $('#fCatSel').innerHTML = opts; $('#cCat').innerHTML = opts;
   $('#catEdit').value = cats.join(', ');
-  renderCatTabs();
+  renderCatList();
 }
-function renderCatTabs(){
-  const cur = $('#fCat').value;
-  $('#catTabs').innerHTML = ['', ...cats].map(c => `<button type="button" data-cat="${esc(c)}" class="${c === cur ? 'on' : ''}">${c ? esc(c) : 'すべて'}</button>`).join('');
+// 表示中のステータス（手元・出品中など）に合わせて、種類ごとの枚数を出す
+function statusMatch(it){
+  const st = it.status || 'own', fs = $('#fStatus').value;
+  if (fs === 'own') return st === 'own';
+  if (fs === 'listed') return st === 'listed';
+  if (fs === 'gone') return st === 'sold' || st === 'gone';
+  return true;
 }
-$('#catTabs').onclick = e => {
+function renderCatList(){
+  const cur = $('#fCat').value, pool = items.filter(statusMatch);
+  const count = c => c ? pool.filter(i => i.category === c).length : pool.length;
+  $('#catList').innerHTML = ['', ...cats].map(c => { const n = count(c);
+    return `<li><button type="button" data-cat="${esc(c)}" class="${c === cur ? 'on' : ''}${n ? '' : ' empty-cat'}"><span>${c ? esc(c) : 'すべて'}</span><span class="n">${n}</span></button></li>`; }).join('');
+  $('#hdrTitle').textContent = cur || 'クローゼット';
+}
+function openDrawer(){
+  renderCatList();
+  $('#drawer').classList.add('on'); $('#scrim').classList.add('on');
+  $('#drawer').setAttribute('aria-hidden', 'false'); $('#menuBtn').setAttribute('aria-expanded', 'true');
+  setTimeout(() => $('#catList .on')?.focus({preventScroll: true}), 50);
+}
+function closeDrawer(){
+  $('#drawer').classList.remove('on'); $('#scrim').classList.remove('on');
+  $('#drawer').setAttribute('aria-hidden', 'true'); $('#menuBtn').setAttribute('aria-expanded', 'false');
+}
+$('#menuBtn').onclick = openDrawer;
+$('#drawerClose').onclick = closeDrawer;
+$('#scrim').onclick = closeDrawer;
+addEventListener('keydown', e => { if (e.key === 'Escape' && $('#drawer').classList.contains('on')) closeDrawer(); });
+$('#catList').onclick = e => {
   const b = e.target.closest('[data-cat]'); if (!b) return;
-  $('#fCat').value = b.dataset.cat; renderCatTabs(); renderCloset();
+  $('#fCat').value = b.dataset.cat; renderCatList(); renderCloset(); window.scrollTo(0, 0);
+  setTimeout(closeDrawer, 120);   // 選んだことが一瞬見えてから閉じる
 };
+$('#fStatus').addEventListener('input', renderCatList);
+// 左端から右へなぞっても開き、メニューを左へなぞると閉じる
+{
+  let sx = null, sy = 0, from = '';
+  addEventListener('touchstart', e => {
+    const t = e.touches[0]; sx = null;
+    if (!$('#v-closet').classList.contains('on') || detailId || document.querySelector('dialog[open]')) return;
+    if ($('#drawer').classList.contains('on')){ sx = t.clientX; sy = t.clientY; from = 'drawer'; }
+    else if (t.clientX < 24){ sx = t.clientX; sy = t.clientY; from = 'edge'; }
+  }, {passive: true});
+  addEventListener('touchend', e => {
+    if (sx == null) return; const t = e.changedTouches[0], dx = t.clientX - sx, dy = Math.abs(t.clientY - sy);
+    if (dy < 60 && from === 'edge' && dx > 60) openDrawer();
+    if (dy < 60 && from === 'drawer' && dx < -60) closeDrawer();
+    sx = null;
+  }, {passive: true});
+}
 
 // ===================== 着用記録 =====================
 async function addWear(id, date = today()){
@@ -1099,6 +1179,9 @@ document.querySelectorAll('nav.tabs button').forEach(b => b.onclick = () => {
   document.querySelectorAll('nav.tabs button').forEach(x => x.classList.toggle('on', x === b));
   document.querySelectorAll('.view').forEach(v => v.classList.toggle('on', v.id === 'v-' + b.dataset.v));
   $('#fab').hidden = b.dataset.v !== 'closet';
+  $('#menuBtn').hidden = b.dataset.v !== 'closet';
+  $('#hdrTitle').textContent = b.dataset.v === 'closet' ? ($('#fCat').value || 'クローゼット') : 'クローゼット';
+  closeDrawer();
   if (b.dataset.v === 'review') renderReview();
   if (b.dataset.v === 'money') renderMoney();
   window.scrollTo(0, 0);
@@ -1116,7 +1199,6 @@ document.body.addEventListener('click', e => {
   })();
 });
 $('#fab').onclick = () => openEditor(null);
-$('#filterToggle').onclick = () => { const tb = $('#toolbar'); tb.hidden = !tb.hidden; $('#filterToggle').classList.toggle('on', !tb.hidden); };
 $('#items').addEventListener('keydown', e => { const t = e.target.closest('[data-detail]'); if (t && (e.key === 'Enter' || e.key === ' ')){ e.preventDefault(); openDetail(t.dataset.detail); } });
 ['#q','#fCat','#fStatus','#sort'].forEach(s => $(s).addEventListener('input', renderCloset));
 

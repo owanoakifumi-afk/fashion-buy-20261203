@@ -3,109 +3,133 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#f6f3ee">
+<meta name="theme-color" content="#f4f1ea">
 <title>マイクローゼット</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@300;400;500&display=swap" rel="stylesheet">
 <style>
+/* 生成りの紙のような地色に、墨色の文字。色は最小限、線は細く、余白で区切る */
 :root{
-  --bg:#f6f3ee; --card:#fffdf9; --ink:#2b2724; --sub:#7b726a; --line:#e4ddd3;
-  --accent:#b4664a; --accent-soft:#f3e3db; --ok:#4f7a5a; --warn:#b8862f; --danger:#b34a4a;
-  --radius:14px;
+  --bg:#f4f1ea; --card:#fbf9f4; --ink:#3d3a35; --sub:#8b857b; --line:#e3ddd2; --soft:#ebe5da;
+  --accent:#3d3a35; --accent-ink:#fbf9f4; --mark:#9a5b45; --ok:#6f7d63;
+  --radius:2px;
 }
 @media (prefers-color-scheme: dark){
-  :root{ --bg:#1c1a18; --card:#262321; --ink:#efe9e2; --sub:#a59c93; --line:#3a3532;
-         --accent:#e08e6d; --accent-soft:#3d2c25; --ok:#7fb08a; --warn:#d9ad5c; --danger:#e07b7b; }
+  :root:not([data-theme="light"]){ --bg:#22201d; --card:#2a2824; --ink:#e9e4da; --sub:#a39d92; --line:#3a3732; --soft:#33302b;
+    --accent:#e9e4da; --accent-ink:#22201d; --mark:#d39a82; --ok:#a5b398; }
 }
+:root[data-theme="dark"]{ --bg:#22201d; --card:#2a2824; --ink:#e9e4da; --sub:#a39d92; --line:#3a3732; --soft:#33302b;
+  --accent:#e9e4da; --accent-ink:#22201d; --mark:#d39a82; --ok:#a5b398; }
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);
-  font-family:"Hiragino Sans","Noto Sans JP",system-ui,sans-serif;font-size:15px;line-height:1.55;
-  padding-bottom:calc(76px + env(safe-area-inset-bottom))}
-header{position:sticky;top:0;z-index:5;background:var(--bg);padding:14px 16px 8px;border-bottom:1px solid var(--line)}
-header h1{margin:0;font-size:19px;letter-spacing:.04em}
-header .stats{color:var(--sub);font-size:12.5px;margin-top:2px}
-main{max-width:960px;margin:0 auto;padding:12px 16px}
-nav.tabs{position:fixed;bottom:0;left:0;right:0;z-index:10;display:flex;background:var(--card);
+  font-family:"Noto Sans JP","Hiragino Kaku Gothic ProN","Hiragino Sans",system-ui,sans-serif;font-weight:400;
+  font-size:14px;line-height:1.8;letter-spacing:.04em;-webkit-font-smoothing:antialiased;
+  padding-bottom:calc(72px + env(safe-area-inset-bottom))}
+b,strong{font-weight:500}
+header{position:sticky;top:0;z-index:5;background:var(--bg);padding:22px 24px 14px;display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+header h1{margin:0;font-size:15px;font-weight:500;letter-spacing:.24em}
+header .stats{color:var(--sub);font-size:11.5px;letter-spacing:.06em;text-align:right}
+main{max-width:960px;margin:0 auto;padding:8px 24px 32px}
+nav.tabs{position:fixed;bottom:0;left:0;right:0;z-index:10;display:flex;background:var(--bg);
   border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
-nav.tabs button{flex:1;border:0;background:none;padding:9px 0 8px;color:var(--sub);font-size:11px;cursor:pointer}
-nav.tabs button span{display:block;font-size:20px;line-height:1.2}
-nav.tabs button.on{color:var(--accent);font-weight:700}
+nav.tabs button{flex:1;border:0;background:none;padding:10px 0 9px;color:var(--sub);font:inherit;font-size:10px;letter-spacing:.08em;cursor:pointer}
+nav.tabs svg{display:block;margin:0 auto 3px;width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.2;stroke-linecap:round;stroke-linejoin:round}
+nav.tabs button.on{color:var(--ink)}
 .view{display:none}.view.on{display:block}
-h2{font-size:17px;margin:6px 0 10px}
-h3{font-size:15px;margin:18px 0 8px}
-.muted{color:var(--sub);font-size:13px}
-.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-input,select,textarea{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);
-  border-radius:10px;padding:9px 10px;width:100%}
-textarea{min-height:70px;resize:vertical}
-label.f{display:block;font-size:12.5px;color:var(--sub);margin:10px 0 4px}
-.grid2{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}
-button.btn{font:inherit;border:1px solid var(--line);background:var(--card);color:var(--ink);
-  border-radius:999px;padding:8px 14px;cursor:pointer;white-space:nowrap}
-button.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:700}
-button.btn.small{padding:5px 10px;font-size:13px}
-button.btn.danger{color:var(--danger);border-color:var(--danger)}
-button.btn:disabled{opacity:.5;cursor:default}
-.fab{position:fixed;right:18px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:9;width:56px;height:56px;
-  border-radius:50%;border:0;background:var(--accent);color:#fff;font-size:30px;box-shadow:0 4px 14px rgba(0,0,0,.2);cursor:pointer}
-.toolbar{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap}
-.toolbar input{flex:2 1 160px}.toolbar select{flex:1 1 110px;width:auto}
-.items{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;display:flex;flex-direction:column}
-.card .ph{aspect-ratio:1/1;background:var(--accent-soft);display:flex;align-items:center;justify-content:center;
-  font-size:42px;cursor:pointer;position:relative}
+h2{font-size:16px;font-weight:500;letter-spacing:.16em;margin:18px 0 6px}
+h3{font-size:13px;font-weight:500;letter-spacing:.12em;margin:24px 0 10px}
+.view > .muted{margin:0 0 22px}
+.muted{color:var(--sub);font-size:12px;line-height:1.9}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+input,select,textarea{font:inherit;font-size:16px;letter-spacing:.02em;color:var(--ink);background:transparent;border:0;border-bottom:1px solid var(--line);
+  border-radius:0;padding:8px 2px;width:100%;outline:none;-webkit-appearance:none;appearance:none}
+select{background-image:linear-gradient(45deg,transparent 50%,var(--sub) 50%),linear-gradient(135deg,var(--sub) 50%,transparent 50%);
+  background-position:calc(100% - 10px) 55%,calc(100% - 6px) 55%;background-size:4px 4px;background-repeat:no-repeat;padding-right:22px}
+input:focus,select:focus,textarea:focus{border-bottom-color:var(--ink)}
+input[type=file]{border:0;font-size:12px;color:var(--sub);padding:6px 0}
+textarea{min-height:72px;resize:vertical;border:1px solid var(--line);padding:8px 10px}
+label.f{display:block;font-size:11px;color:var(--sub);letter-spacing:.1em;margin:18px 0 0}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:0 20px}
+button.btn{font:inherit;font-size:12.5px;letter-spacing:.1em;border:1px solid var(--ink);background:transparent;color:var(--ink);
+  border-radius:var(--radius);padding:9px 18px;cursor:pointer;white-space:nowrap}
+button.btn:hover{background:var(--soft)}
+button.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+button.btn.primary:hover{opacity:.85}
+button.btn.small{padding:6px 12px;font-size:11.5px}
+button.btn.danger{color:var(--mark);border-color:var(--mark)}
+button.btn:disabled{opacity:.4;cursor:default}
+.fab{position:fixed;right:22px;bottom:calc(86px + env(safe-area-inset-bottom));z-index:9;width:52px;height:52px;
+  border-radius:50%;border:0;background:var(--accent);color:var(--accent-ink);font-size:26px;font-weight:300;line-height:1;cursor:pointer}
+.toolbar{display:grid;grid-template-columns:1fr 1fr;gap:4px 20px;margin-bottom:28px}
+.toolbar input,.toolbar .cats{grid-column:1/-1}
+.toolbar #fCat{display:none}
+.cats{display:flex;gap:22px;overflow-x:auto;scrollbar-width:none;padding:14px 0 2px;margin-bottom:4px;border-bottom:1px solid var(--line)}
+.cats::-webkit-scrollbar{display:none}
+.cats button{flex:none;border:0;background:none;font:inherit;font-size:12.5px;letter-spacing:.08em;color:var(--sub);padding:4px 0 10px;cursor:pointer;border-bottom:1px solid transparent;margin-bottom:-1px}
+.cats button.on{color:var(--ink);border-bottom-color:var(--ink)}
+.items{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:32px 18px}
+.card{display:flex;flex-direction:column;min-width:0}
+.items > *{min-width:0}
+.card .ph{aspect-ratio:1/1;background:var(--soft);display:flex;align-items:center;justify-content:center;
+  color:var(--sub);font-size:11px;letter-spacing:.16em;cursor:pointer;position:relative}
 .card .ph img{width:100%;height:100%;object-fit:cover}
-.card .ph img.cut,.drop img.cut{object-fit:contain;padding:8%;filter:drop-shadow(0 6px 8px rgba(0,0,0,.18))}
-img.thumb.cut{object-fit:contain;padding:4px}
-.cutbar{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:6px;font-size:12.5px;color:var(--sub)}
-.card .badge{position:absolute;top:8px;left:8px;background:rgba(0,0,0,.6);color:#fff;font-size:11px;border-radius:999px;padding:2px 8px}
-.card .body{padding:9px 10px 10px;flex:1;display:flex;flex-direction:column;gap:2px}
-.card .t{font-weight:700;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.card .m{font-size:12px;color:var(--sub)}
-.card .acts{display:flex;gap:6px;margin-top:8px}
+.card .badge{position:absolute;top:8px;left:8px;background:var(--card);color:var(--ink);font-size:10px;letter-spacing:.1em;padding:1px 8px}
+.card .body{padding:10px 2px 0;flex:1;display:flex;flex-direction:column;gap:0}
+.card .t{font-weight:400;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.card .m{font-size:11px;color:var(--sub);line-height:1.8}
+.card .acts{display:flex;gap:6px;margin-top:10px}
 .card .acts button{flex:1}
-.panel{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:14px;margin-bottom:12px}
-.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-bottom:12px}
-.kpi{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:12px}
-.kpi .v{font-size:22px;font-weight:800}.kpi .l{font-size:12px;color:var(--sub)}
-.bars{display:flex;flex-direction:column;gap:6px}
-.bar{display:grid;grid-template-columns:64px 1fr 82px;gap:8px;align-items:center;font-size:12.5px}
-.bar .track{background:var(--accent-soft);border-radius:6px;height:14px;overflow:hidden}
-.bar .fill{background:var(--accent);height:100%;border-radius:6px}
+.panel{background:var(--card);padding:22px 20px;margin-bottom:18px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:1px;margin-bottom:18px;background:var(--line);border:1px solid var(--line)}
+.kpi{background:var(--card);padding:18px 16px}
+.kpi .v{font-size:20px;font-weight:400;letter-spacing:.04em;font-variant-numeric:tabular-nums}.kpi .l{font-size:11px;color:var(--sub)}
+.bars{display:flex;flex-direction:column;gap:9px}
+.bar{display:grid;grid-template-columns:72px 1fr 78px;gap:12px;align-items:center;font-size:11.5px}
+.bar .track{background:var(--soft);height:6px;overflow:hidden}
+.bar .fill{background:var(--ink);height:100%;opacity:.75}
 .bar .n{text-align:right;font-variant-numeric:tabular-nums}
-.list .li{display:flex;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
-.list .li:first-child{border-top:0}
-.thumb{width:56px;height:56px;border-radius:10px;object-fit:cover;background:var(--accent-soft);
-  display:flex;align-items:center;justify-content:center;font-size:24px;flex:none}
+.list .li{display:flex;gap:14px;align-items:center;padding:16px 0;border-top:1px solid var(--line)}
+.list .li:first-child{border-top:0;padding-top:4px}
+.thumb{width:64px;height:64px;object-fit:cover;background:var(--soft);color:var(--sub);font-size:10px;
+  display:flex;align-items:center;justify-content:center;flex:none;text-align:center}
 .li .grow{flex:1;min-width:0}
-.li .t{font-weight:700;font-size:14px}
-.tag{display:inline-block;font-size:11px;border-radius:999px;padding:1px 8px;background:var(--accent-soft);color:var(--accent);margin-right:4px}
-.tag.warn{background:rgba(184,134,47,.15);color:var(--warn)}
-.tag.ok{background:rgba(79,122,90,.15);color:var(--ok)}
-dialog{border:0;border-radius:18px;padding:0;width:min(560px,94vw);max-height:92vh;background:var(--card);color:var(--ink)}
-dialog::backdrop{background:rgba(0,0,0,.45)}
-dialog .dh{position:sticky;top:0;background:var(--card);padding:14px 16px;border-bottom:1px solid var(--line);
-  display:flex;justify-content:space-between;align-items:center;z-index:2}
-dialog .dh b{font-size:16px}
-dialog .db{padding:4px 16px 16px}
-dialog .df{position:sticky;bottom:0;background:var(--card);padding:12px 16px;border-top:1px solid var(--line);display:flex;gap:8px;justify-content:flex-end}
-.photos{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px}
-.drop{border:1.5px dashed var(--line);border-radius:12px;aspect-ratio:1/1;display:flex;flex-direction:column;
-  align-items:center;justify-content:center;color:var(--sub);font-size:12.5px;cursor:pointer;overflow:hidden;position:relative;text-align:center;padding:6px}
-.drop img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:var(--card)}
+.li .t{font-size:13px}
+.tag{display:inline-block;font-size:10.5px;letter-spacing:.06em;border:1px solid var(--line);padding:0 8px;margin:2px 4px 2px 0;color:var(--sub)}
+.tag.warn{border-color:var(--mark);color:var(--mark)}
+.tag.ok{border-color:var(--ok);color:var(--ok)}
+dialog{border:0;border-radius:var(--radius);padding:0;width:min(560px,94vw);max-height:92vh;background:var(--card);color:var(--ink)}
+dialog::backdrop{background:rgba(40,36,30,.35)}
+dialog .dh{position:sticky;top:0;background:var(--card);padding:18px 20px;display:flex;justify-content:space-between;align-items:center;z-index:2;border-bottom:1px solid var(--line)}
+dialog .dh b{font-size:14px;font-weight:500;letter-spacing:.16em}
+dialog .db{padding:8px 20px 24px}
+dialog .df{position:sticky;bottom:0;background:var(--card);padding:14px 20px;border-top:1px solid var(--line);display:flex;gap:10px;justify-content:flex-end}
+.photos{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+.drop{background:var(--soft);aspect-ratio:1/1;display:flex;flex-direction:column;gap:2px;
+  align-items:center;justify-content:center;color:var(--sub);font-size:12px;letter-spacing:.1em;cursor:pointer;overflow:hidden;position:relative;text-align:center;padding:6px}
+.drop small{font-size:10.5px;letter-spacing:.04em}
+.drop .plus{font-size:22px;font-weight:300;line-height:1;margin-bottom:4px}
+.drop img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:var(--soft)}
 .drop input{display:none}
-.ai{background:var(--accent-soft);border-radius:12px;padding:10px 12px;margin-top:10px;font-size:13px}
-.empty{text-align:center;color:var(--sub);padding:40px 10px}
-.empty .big{font-size:48px}
-.toast{position:fixed;left:50%;bottom:calc(92px + env(safe-area-inset-bottom));transform:translateX(-50%);
-  background:var(--ink);color:var(--bg);padding:9px 16px;border-radius:999px;font-size:13px;z-index:50;opacity:0;transition:opacity .2s;pointer-events:none}
+.card .ph img.cut,.drop img.cut{object-fit:contain;padding:10%;filter:drop-shadow(0 4px 6px rgba(60,50,40,.12))}
+img.thumb.cut{object-fit:contain;padding:5px}
+.cutbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px;font-size:11.5px;color:var(--sub)}
+.empty{text-align:center;color:var(--sub);padding:56px 10px;font-size:12.5px;line-height:2.1}
+.empty p{margin:0 0 20px}
+.toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translateX(-50%);
+  background:var(--ink);color:var(--bg);padding:10px 18px;font-size:12px;letter-spacing:.06em;z-index:50;opacity:0;transition:opacity .25s;pointer-events:none;max-width:88vw}
 .toast.on{opacity:1}
-pre.out{white-space:pre-wrap;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px;font-family:inherit;font-size:13px;margin:8px 0}
-.history{font-size:12.5px;color:var(--sub);max-height:120px;overflow:auto}
-@media (max-width:420px){.items{grid-template-columns:1fr 1fr;gap:10px}.grid2{grid-template-columns:1fr}}
+pre.out{white-space:pre-wrap;background:var(--bg);padding:14px;font-family:inherit;font-size:13px;line-height:1.9;margin:10px 0}
+.history{font-size:12px;color:var(--sub);max-height:120px;overflow:auto}
+.history a{text-decoration:none}
+.check-lines div{padding:4px 0}
+.check-lines b{font-size:15px;font-weight:500}
+@media (max-width:420px){header{padding:18px 18px 12px}main{padding:6px 18px 28px}.items{grid-template-columns:1fr 1fr;gap:26px 14px}.grid2{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
 <header>
-  <h1>👗 マイクローゼット</h1>
+  <h1>クローゼット</h1>
   <div class="stats" id="hdrStats"></div>
 </header>
 
@@ -115,6 +139,7 @@ pre.out{white-space:pre-wrap;background:var(--bg);border:1px solid var(--line);b
     <div class="toolbar">
       <input id="q" type="search" placeholder="ブランド・名前・色で検索">
       <select id="fCat"><option value="">すべてのカテゴリ</option></select>
+      <div class="cats" id="catTabs"></div>
       <select id="fStatus">
         <option value="own">手元にある服</option>
         <option value="listed">出品中</option>
@@ -135,7 +160,7 @@ pre.out{white-space:pre-wrap;background:var(--bg);border:1px solid var(--line);b
 
   <!-- 買う前チェック -->
   <section class="view" id="v-check">
-    <h2>🛑 買う前チェック</h2>
+    <h2>買う前に</h2>
     <p class="muted">お店で気になった服を入力すると、すでに持っている似た服と今月の出費を表示します。</p>
     <div class="panel">
       <div class="grid2">
@@ -148,7 +173,7 @@ pre.out{white-space:pre-wrap;background:var(--bg);border:1px solid var(--line);b
       <input id="cPhoto" type="file" accept="image/*">
       <div class="row" style="margin-top:12px">
         <button class="btn primary" id="cRun">手持ちと比べる</button>
-        <button class="btn" id="cAi">🤖 AIに相談</button>
+        <button class="btn" id="cAi">AIに相談する</button>
       </div>
     </div>
     <div id="cResult"></div>
@@ -156,7 +181,7 @@ pre.out{white-space:pre-wrap;background:var(--bg);border:1px solid var(--line);b
 
   <!-- 月1見直し -->
   <section class="view" id="v-review">
-    <h2>📦 月1見直し</h2>
+    <h2>月にいちどの見直し</h2>
     <p class="muted" id="rInfo"></p>
     <div class="panel">
       <div class="grid2">
@@ -172,7 +197,7 @@ pre.out{white-space:pre-wrap;background:var(--bg);border:1px solid var(--line);b
 
   <!-- 出費 -->
   <section class="view" id="v-money">
-    <h2>💸 出費の見える化</h2>
+    <h2>出費</h2>
     <div class="row" style="margin-bottom:10px"><select id="mYear" style="width:auto"></select></div>
     <div class="kpis" id="mKpis"></div>
     <div class="panel"><h3 style="margin-top:0">月別の購入額</h3><div class="bars" id="mMonths"></div></div>
@@ -182,7 +207,7 @@ pre.out{white-space:pre-wrap;background:var(--bg);border:1px solid var(--line);b
 
   <!-- 設定 -->
   <section class="view" id="v-settings">
-    <h2>⚙️ 設定</h2>
+    <h2>設定</h2>
     <div class="panel">
       <h3 style="margin-top:0">Claude API キー（タグ読み取り・AI相談用）</h3>
       <p class="muted">キーはこの端末のブラウザにだけ保存され、Anthropic の API へ直接送信されます。未設定でも手入力で全機能を使えます。</p>
@@ -216,11 +241,11 @@ pre.out{white-space:pre-wrap;background:var(--bg);border:1px solid var(--line);b
 <button class="fab" id="fab" title="服を登録">＋</button>
 
 <nav class="tabs">
-  <button data-v="closet" class="on"><span>👚</span>クローゼット</button>
-  <button data-v="check"><span>🛑</span>買う前</button>
-  <button data-v="review"><span>📦</span>見直し</button>
-  <button data-v="money"><span>💸</span>出費</button>
-  <button data-v="settings"><span>⚙️</span>設定</button>
+  <button data-v="closet" class="on"><svg viewBox="0 0 24 24"><path d="M12 7.5a1.8 1.8 0 1 1 1.8 1.8c-.9.3-1.8.8-1.8 1.7v.7"/><path d="M3 18.5 12 12l9 6.5H3z"/></svg>クローゼット</button>
+  <button data-v="check"><svg viewBox="0 0 24 24"><path d="M5.5 8.5h13l-1 11.5h-11z"/><path d="M9 8.5V7a3 3 0 0 1 6 0v1.5"/></svg>買う前に</button>
+  <button data-v="review"><svg viewBox="0 0 24 24"><path d="M4 9.5 12 5l8 4.5v9L12 23l-8-4.5z" transform="translate(0 -2)"/><path d="M4 7.5 12 12l8-4.5M12 12v9"/></svg>見直し</button>
+  <button data-v="money"><svg viewBox="0 0 24 24"><path d="M6.5 4 12 11.5 17.5 4M12 11.5V20M8 13h8M8 16.5h8"/></svg>出費</button>
+  <button data-v="settings"><svg viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg>設定</button>
 </nav>
 
 <!-- 登録・編集 -->
@@ -229,13 +254,13 @@ pre.out{white-space:pre-wrap;background:var(--bg);border:1px solid var(--line);b
     <div class="dh"><b id="dlgTitle">服を登録</b><button class="btn small" value="cancel" formnovalidate>閉じる</button></div>
     <div class="db">
       <div class="photos">
-        <label class="drop" id="dropMain"><input type="file" accept="image/*" id="fPhoto">📸<br>服の写真<br><small>（フリマ用にきれいに）</small></label>
-        <label class="drop" id="dropTag"><input type="file" accept="image/*" id="fTag">🏷️<br>タグの写真<br><small>（AIで自動入力）</small></label>
+        <label class="drop" id="dropMain"><input type="file" accept="image/*" id="fPhoto"><span class="plus">+</span>服の写真<small>背景は自動で切り抜きます</small></label>
+        <label class="drop" id="dropTag"><input type="file" accept="image/*" id="fTag"><span class="plus">+</span>タグの写真<small>ブランドや素材を読み取ります</small></label>
       </div>
-      <div class="cutbar"><span id="cutStatus">✂️ 服の写真は背景を自動で切り抜きます（無地の床や壁の前で撮るときれいです）</span>
+      <div class="cutbar"><span id="cutStatus">無地の床や壁の前で撮ると、きれいに切り抜けます</span>
         <button type="button" class="btn small" id="cutToggle" hidden>元の写真を使う</button></div>
       <div class="row" style="margin-top:8px">
-        <button type="button" class="btn small" id="aiRead">🤖 写真から自動入力</button>
+        <button type="button" class="btn small" id="aiRead">写真から自動入力</button>
         <span class="muted" id="aiStatus"></span>
       </div>
       <label class="f">名前 *</label><input id="fName" required placeholder="例：ウールVネックニット">
@@ -283,7 +308,7 @@ pre.out{white-space:pre-wrap;background:var(--bg);border:1px solid var(--line);b
     <pre class="out" id="sellText"></pre>
     <div class="row">
       <button class="btn primary" id="copySell">コピー</button>
-      <button class="btn" id="aiSell">🤖 AIで整える</button>
+      <button class="btn" id="aiSell">AIで整える</button>
       <button class="btn" id="markListed">出品中にする</button>
     </div>
     <p class="muted" id="sellStatus"></p>
@@ -322,7 +347,7 @@ const ls = {
 
 // ===================== 状態 =====================
 const DEFAULT_CATS = ['トップス','シャツ・ブラウス','ニット','アウター','ワンピース','パンツ','スカート','バッグ','靴','アクセサリー','その他'];
-const CAT_ICON = {'トップス':'👕','シャツ・ブラウス':'👔','ニット':'🧶','アウター':'🧥','ワンピース':'👗','パンツ':'👖','スカート':'🩱','バッグ':'👜','靴':'👟','アクセサリー':'💍'};
+
 let cats = ls.get('cats', DEFAULT_CATS);
 let items = [];
 let editing = null;   // 編集中アイテム
@@ -337,7 +362,7 @@ const wearCount = it => (it.wears || []).length;
 const lastWear = it => (it.wears || []).slice().sort().pop() || null;
 const cpw = it => it.price ? Math.round(it.price / Math.max(1, wearCount(it))) : null;
 const isOwn = it => (it.status || 'own') === 'own';
-const icon = it => CAT_ICON[it.category] || '🧺';
+const icon = it => esc(it.category || 'NO IMAGE');
 
 function toast(msg){ const t = $('#toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('on'), 2200); }
 
@@ -387,7 +412,7 @@ async function aiCutout(src, onMsg){
   bgLibPromise = bgLibPromise || import(BG_LIB);
   const lib = await bgLibPromise;
   const cfg = {model: 'isnet_quint8', output: {format: 'image/png'},
-    progress: (key, cur, total) => { if (key.includes('fetch') && total) onMsg(`✂️ 切り抜きAIを準備中… ${Math.round(cur / total * 100)}%（初回のみ）`); }};
+    progress: (key, cur, total) => { if (key.includes('fetch') && total) onMsg(`切り抜きの準備中… ${Math.round(cur / total * 100)}%（初回のみ）`); }};
   if (BG_PUBLIC_PATH) cfg.publicPath = BG_PUBLIC_PATH;
   const blob = await lib.removeBackground(src, cfg);
   const url = URL.createObjectURL(blob);
@@ -425,7 +450,7 @@ async function cutoutImage(src, onMsg = () => {}){
     const c = await aiCutout(src, onMsg);
     const out = trimCanvas(c); if (out) return out;
   } catch (e) { console.warn('切り抜きAIが使えないため簡易版で切り抜きます', e); }
-  onMsg('✂️ 簡易モードで切り抜き中…');
+  onMsg('切り抜いています…');
   try { return trimCanvas(simpleCutout(await loadImg(src))); } catch { return null; }
 }
 
@@ -493,7 +518,7 @@ function renderCloset(){
   if (!list.length){
     box.innerHTML = items.length
       ? `<div class="empty" style="grid-column:1/-1">条件に合う服がありません</div>`
-      : `<div class="empty" style="grid-column:1/-1"><div class="big">👗</div><p>まだ服が登録されていません。<br>右下の「＋」から1着ずつ登録しましょう。<br>タグも撮ると、AIがブランドや素材を読み取ります。</p><button class="btn" onclick="loadDemo()">サンプルの服で試してみる</button></div>`;
+      : `<div class="empty" style="grid-column:1/-1"><p>まだ服が登録されていません。<br>右下の「+」から、一着ずつ登録してください。<br>タグも撮ると、ブランドや素材を読み取ります。</p><button class="btn" onclick="loadDemo()">サンプルの服で試す</button></div>`;
     return;
   }
   box.innerHTML = list.map(it => {
@@ -523,7 +548,16 @@ function fillCatSelects(){
   $('#fCat').innerHTML = `<option value="">すべてのカテゴリ</option>` + opts;
   $('#fCatSel').innerHTML = opts; $('#cCat').innerHTML = opts;
   $('#catEdit').value = cats.join(', ');
+  renderCatTabs();
 }
+function renderCatTabs(){
+  const cur = $('#fCat').value;
+  $('#catTabs').innerHTML = ['', ...cats].map(c => `<button type="button" data-cat="${esc(c)}" class="${c === cur ? 'on' : ''}">${c ? esc(c) : 'すべて'}</button>`).join('');
+}
+$('#catTabs').onclick = e => {
+  const b = e.target.closest('[data-cat]'); if (!b) return;
+  $('#fCat').value = b.dataset.cat; renderCatTabs(); renderCloset();
+};
 
 // ===================== 着用記録 =====================
 async function addWear(id, date = today()){
@@ -548,8 +582,8 @@ function updateCutUI(msg){
   t.hidden = !(draftOrig && draftCut);
   t.textContent = draftPhoto === draftCut ? '元の写真を使う' : '切り抜きを使う';
   $('#cutStatus').textContent = msg || (draftOrig && draftCut
-    ? (draftPhoto === draftCut ? '✂️ 切り抜き済み（フリマ出品には元の写真も保存しています）' : '📷 元の写真を表示中')
-    : '✂️ 服の写真は背景を自動で切り抜きます（無地の床や壁の前で撮るときれいです）');
+    ? (draftPhoto === draftCut ? '背景を切り抜きました。元の写真も保存しています' : '元の写真を表示しています')
+    : '無地の床や壁の前で撮ると、きれいに切り抜けます');
 }
 function openEditor(it){
   editing = it || null;
@@ -577,14 +611,14 @@ function renderHist(){
 $('#fPhoto').onchange = async e => {
   const f = e.target.files[0]; if (!f) return; e.target.value = '';
   draftOrig = await resizeImage(f); draftCut = null; draftPhoto = draftOrig;
-  setDrop($('#dropMain'), draftPhoto); updateCutUI('✂️ 背景を切り抜き中…');
+  setDrop($('#dropMain'), draftPhoto); updateCutUI('切り抜いています…');
   const saveBtn = $('#saveBtn'); saveBtn.disabled = true;
   const mine = draftOrig;
   try {
     const cut = await cutoutImage(draftOrig, m => { if (draftOrig === mine) updateCutUI(m); });
     if (draftOrig !== mine) return;           // 途中で別の写真に差し替えられた
     if (cut){ draftCut = cut; draftPhoto = cut; setDrop($('#dropMain'), cut, true); updateCutUI(); }
-    else updateCutUI('⚠️ うまく切り抜けなかったので元の写真を使います（無地の背景で撮り直すと切り抜けます）');
+    else updateCutUI('うまく切り抜けなかったため、元の写真を使います');
   } finally { saveBtn.disabled = false; }
 };
 $('#cutToggle').onclick = () => {
@@ -618,8 +652,8 @@ price はタグに価格が印字されている場合のみ数値（円、税�
       if (el.tagName === 'SELECT' && ![...el.options].some(o => (o.value || o.text) === String(j[k]))) continue;
       el.value = k === 'price' ? String(j[k]).replace(/[^\d]/g, '') : j[k]; filled++;
     }
-    st.textContent = `✅ ${filled}項目を入力しました。内容を確認してください`;
-  } catch (e) { st.textContent = '⚠️ ' + e.message; }
+    st.textContent = `${filled}項目を入力しました。内容をご確認ください`;
+  } catch (e) { st.textContent = e.message; }
   $('#aiRead').disabled = false;
 };
 
@@ -680,18 +714,18 @@ $('#cRun').onclick = () => {
   const sameCat = items.filter(i => isOwn(i) && i.category === q.category);
   const unworn = sameCat.filter(i => wearCount(i) < 3);
   const lines = [];
-  if (sim.length) lines.push(`⚠️ 似た服を <b>${sim.length}着</b> 持っています`);
-  if (unworn.length) lines.push(`🙈 同じカテゴリで着用3回未満の服が <b>${unworn.length}着</b> あります`);
-  lines.push(`💸 今月はすでに <b>${yen(sp.month)}</b>${price ? ` → 買うと <b>${yen(sp.month + price)}</b>` : ''}（今年 ${yen(sp.year)}）`);
+  if (sim.length) lines.push(`似た服を <b>${sim.length}着</b> 持っています`);
+  if (unworn.length) lines.push(`同じカテゴリで、3回未満しか着ていない服が <b>${unworn.length}着</b> あります`);
+  lines.push(`今月の出費は <b>${yen(sp.month)}</b>${price ? ` → 買うと <b>${yen(sp.month + price)}</b>` : ''}（今年 ${yen(sp.year)}）`);
   $('#cResult').innerHTML = `
-    <div class="panel">${lines.map(l => `<div style="margin:3px 0">${l}</div>`).join('')}
+    <div class="panel check-lines">${lines.map(l => `<div style="margin:3px 0">${l}</div>`).join('')}
       <h3>自分に聞いてみる</h3>
       <div class="muted">□ 手持ちの服と3通り以上コーデが組める？<br>□ 似た服より明らかに良いところがある？<br>□ 1週間後も欲しい？（いったん保留もアリ）<br>□ ${price ? `30回着たら1回 ${yen(Math.round(price/30))}。` : ''}30回以上着るイメージがある？</div>
     </div>
     <div class="panel list">${sim.length ? sim.map(({it}) => liHTML(it)).join('') : '<div class="muted">似ている服は見つかりませんでした。</div>'}</div>`;
 };
 $('#cAi').onclick = async () => {
-  const out = document.createElement('div'); out.className = 'panel'; out.innerHTML = '🤖 相談中…';
+  const out = document.createElement('div'); out.className = 'panel'; out.innerHTML = '考えています…';
   $('#cResult').prepend(out);
   try {
     const f = $('#cPhoto').files[0];
@@ -710,8 +744,8 @@ ${own}
 1) 手持ちに似ている服があれば具体的に挙げる 2) この服を買うと増えるコーデの幅 3) 買う／見送る／1週間保留 のおすすめと理由
 を、やさしく率直に、日本語で300字程度で答えてください。`});
     const ans = await askClaude(content, {maxTokens: 3000});
-    out.innerHTML = `<b>🤖 AIの意見</b><pre class="out">${esc(ans)}</pre>`;
-  } catch (e) { out.innerHTML = '⚠️ ' + esc(e.message); }
+    out.innerHTML = `<h3 style="margin-top:0">AIの意見</h3><pre class="out">${esc(ans)}</pre>`;
+  } catch (e) { out.innerHTML = esc(e.message); }
 };
 
 function liHTML(it, extra = ''){
@@ -743,7 +777,7 @@ function renderReview(){
     return liHTML(it, `<div style="margin-top:4px">${reason}</div>
       <div class="row" style="margin-top:6px"><button class="btn small" data-keep="${it.id}">残す</button><button class="btn small primary" data-sell="${it.id}">出品文を作る</button></div>`);
   }).join('') + `<div style="padding-top:12px"><button class="btn" id="doneReview">今月の見直し完了</button></div>`
-    : `<div class="empty"><div class="big">✨</div>見直し対象の服はありません。よく着られています！</div>`;
+    : `<div class="empty">見直しが必要な服はありません。<br>どの服もよく着られています。</div>`;
   const dr = $('#doneReview'); if (dr) dr.onclick = () => { ls.set('lastReview', today()); renderReview(); toast('お疲れさまでした！また来月'); };
 }
 $('#rDays').onchange = renderReview; $('#rWears').onchange = renderReview;
@@ -776,7 +810,7 @@ $('#copySell').onclick = async () => {
   catch { toast('コピーできませんでした。長押しで選択してください'); }
 };
 $('#aiSell').onclick = async () => {
-  const st = $('#sellStatus'); st.textContent = '🤖 作成中…';
+  const st = $('#sellStatus'); st.textContent = '作成しています…';
   try {
     const content = [];
     const sp = sellItem.photoOrig || (sellItem.photo?.startsWith('data:image/jpeg') ? sellItem.photo : null);
@@ -789,8 +823,8 @@ $('#aiSell').onclick = async () => {
 下書き:
 ${sellTemplate(sellItem)}`});
     $('#sellText').textContent = await askClaude(content, {maxTokens: 3000});
-    st.textContent = '✅ 整えました。内容を確認してから使ってください';
-  } catch (e) { st.textContent = '⚠️ ' + e.message; }
+    st.textContent = '整えました。内容をご確認のうえお使いください';
+  } catch (e) { st.textContent = e.message; }
 };
 $('#markListed').onclick = async () => {
   sellItem.status = 'listed'; await dbPut(sellItem); $('#dlgSell').close(); renderAll(); toast('出品中にしました');
@@ -867,7 +901,7 @@ $('#importFile').onchange = async e => {
 
 // ===================== サンプルデータ =====================
 function garmentSVG(kind, fill){
-  const bg = '#f3ece4', line = 'rgba(0,0,0,.18)';
+  const bg = '#ebe5da', line = 'rgba(0,0,0,.16)';
   const shapes = {
     tee: `<path d="M70 40 L100 30 Q120 45 140 30 L170 40 L195 75 L170 90 L165 80 L165 200 L75 200 L75 80 L70 90 L45 75 Z"/>`,
     knit: `<path d="M70 40 L100 30 Q120 55 140 30 L170 40 L200 150 L180 155 L165 85 L165 200 L75 200 L75 85 L60 155 L40 150 Z"/><g stroke="${line}" stroke-width="3">${[90,105,120,135,150].map(x=>`<line x1="${x}" y1="70" x2="${x}" y2="195"/>`).join('')}</g>`,
@@ -879,7 +913,7 @@ function garmentSVG(kind, fill){
     bag: `<path d="M85 85 Q85 35 120 35 Q155 35 155 85" fill="none" stroke="${fill}" stroke-width="9"/><rect x="55" y="80" width="130" height="115" rx="14"/><rect x="108" y="100" width="24" height="14" rx="3" fill="${line}"/>`,
     shoes: `<path d="M35 150 L35 110 Q60 100 85 115 L120 130 Q160 135 185 150 L190 170 L35 170 Z"/><rect x="35" y="168" width="157" height="12" rx="5" fill="#fff" stroke="${line}"/><g stroke="${line}" stroke-width="3">${[70,82,94].map(x=>`<line x1="${x}" y1="${108+(x-70)*.35}" x2="${x+10}" y2="${120+(x-70)*.35}"/>`).join('')}</g>`,
   };
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240"><rect width="240" height="240" fill="${bg}"/><ellipse cx="120" cy="225" rx="85" ry="7" fill="rgba(0,0,0,.08)"/><g fill="${fill}" stroke="rgba(0,0,0,.25)" stroke-width="2" stroke-linejoin="round">${shapes[kind]}</g></svg>`;
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240"><g fill="${fill}" stroke="rgba(0,0,0,.25)" stroke-width="2" stroke-linejoin="round">${shapes[kind]}</g></svg>`;
   return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
 }
 function seedDemo(){
@@ -917,7 +951,7 @@ function seedDemo(){
     }
     return {id:'demo-' + (i + 1), demo:true, createdAt:new Date(Date.now() - boughtAgo * 864e5).toISOString(),
       name, category, color, brand, size, material, shop, purchaseDate: day(boughtAgo), price, condition, season, status,
-      soldPrice, memo, wears: w, photo: garmentSVG(kind, hex), tagPhoto: null};
+      soldPrice, memo, wears: w, photo: garmentSVG(kind, hex), cutout: true, tagPhoto: null};
   });
 }
 async function loadDemo(){
@@ -962,7 +996,7 @@ window.closetReady = (async () => {
   catch { toast('保存領域を開けませんでした（プライベートモードでは保存されません）'); }
   renderAll();
   const last = ls.get('lastReview', null);
-  if (items.length && (!last || daysSince(last) >= 30)) setTimeout(() => toast('📦 月1見直しの時期です（見直しタブ）'), 1200);
+  if (items.length && (!last || daysSince(last) >= 30)) setTimeout(() => toast('月にいちどの見直しの時期です'), 1200);
 })();
 </script>
 </body>

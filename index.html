@@ -1,0 +1,789 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f6f3ee">
+<title>マイクローゼット</title>
+<style>
+:root{
+  --bg:#f6f3ee; --card:#fffdf9; --ink:#2b2724; --sub:#7b726a; --line:#e4ddd3;
+  --accent:#b4664a; --accent-soft:#f3e3db; --ok:#4f7a5a; --warn:#b8862f; --danger:#b34a4a;
+  --radius:14px;
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#1c1a18; --card:#262321; --ink:#efe9e2; --sub:#a59c93; --line:#3a3532;
+         --accent:#e08e6d; --accent-soft:#3d2c25; --ok:#7fb08a; --warn:#d9ad5c; --danger:#e07b7b; }
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:"Hiragino Sans","Noto Sans JP",system-ui,sans-serif;font-size:15px;line-height:1.55;
+  padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+header{position:sticky;top:0;z-index:5;background:var(--bg);padding:14px 16px 8px;border-bottom:1px solid var(--line)}
+header h1{margin:0;font-size:19px;letter-spacing:.04em}
+header .stats{color:var(--sub);font-size:12.5px;margin-top:2px}
+main{max-width:960px;margin:0 auto;padding:12px 16px}
+nav.tabs{position:fixed;bottom:0;left:0;right:0;z-index:10;display:flex;background:var(--card);
+  border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+nav.tabs button{flex:1;border:0;background:none;padding:9px 0 8px;color:var(--sub);font-size:11px;cursor:pointer}
+nav.tabs button span{display:block;font-size:20px;line-height:1.2}
+nav.tabs button.on{color:var(--accent);font-weight:700}
+.view{display:none}.view.on{display:block}
+h2{font-size:17px;margin:6px 0 10px}
+h3{font-size:15px;margin:18px 0 8px}
+.muted{color:var(--sub);font-size:13px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+input,select,textarea{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);
+  border-radius:10px;padding:9px 10px;width:100%}
+textarea{min-height:70px;resize:vertical}
+label.f{display:block;font-size:12.5px;color:var(--sub);margin:10px 0 4px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}
+button.btn{font:inherit;border:1px solid var(--line);background:var(--card);color:var(--ink);
+  border-radius:999px;padding:8px 14px;cursor:pointer;white-space:nowrap}
+button.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:700}
+button.btn.small{padding:5px 10px;font-size:13px}
+button.btn.danger{color:var(--danger);border-color:var(--danger)}
+button.btn:disabled{opacity:.5;cursor:default}
+.fab{position:fixed;right:18px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:9;width:56px;height:56px;
+  border-radius:50%;border:0;background:var(--accent);color:#fff;font-size:30px;box-shadow:0 4px 14px rgba(0,0,0,.2);cursor:pointer}
+.toolbar{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap}
+.toolbar input{flex:2 1 160px}.toolbar select{flex:1 1 110px;width:auto}
+.items{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;display:flex;flex-direction:column}
+.card .ph{aspect-ratio:1/1;background:var(--accent-soft);display:flex;align-items:center;justify-content:center;
+  font-size:42px;cursor:pointer;position:relative}
+.card .ph img{width:100%;height:100%;object-fit:cover}
+.card .badge{position:absolute;top:8px;left:8px;background:rgba(0,0,0,.6);color:#fff;font-size:11px;border-radius:999px;padding:2px 8px}
+.card .body{padding:9px 10px 10px;flex:1;display:flex;flex-direction:column;gap:2px}
+.card .t{font-weight:700;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.card .m{font-size:12px;color:var(--sub)}
+.card .acts{display:flex;gap:6px;margin-top:8px}
+.card .acts button{flex:1}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:14px;margin-bottom:12px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-bottom:12px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:12px}
+.kpi .v{font-size:22px;font-weight:800}.kpi .l{font-size:12px;color:var(--sub)}
+.bars{display:flex;flex-direction:column;gap:6px}
+.bar{display:grid;grid-template-columns:64px 1fr 82px;gap:8px;align-items:center;font-size:12.5px}
+.bar .track{background:var(--accent-soft);border-radius:6px;height:14px;overflow:hidden}
+.bar .fill{background:var(--accent);height:100%;border-radius:6px}
+.bar .n{text-align:right;font-variant-numeric:tabular-nums}
+.list .li{display:flex;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.list .li:first-child{border-top:0}
+.thumb{width:56px;height:56px;border-radius:10px;object-fit:cover;background:var(--accent-soft);
+  display:flex;align-items:center;justify-content:center;font-size:24px;flex:none}
+.li .grow{flex:1;min-width:0}
+.li .t{font-weight:700;font-size:14px}
+.tag{display:inline-block;font-size:11px;border-radius:999px;padding:1px 8px;background:var(--accent-soft);color:var(--accent);margin-right:4px}
+.tag.warn{background:rgba(184,134,47,.15);color:var(--warn)}
+.tag.ok{background:rgba(79,122,90,.15);color:var(--ok)}
+dialog{border:0;border-radius:18px;padding:0;width:min(560px,94vw);max-height:92vh;background:var(--card);color:var(--ink)}
+dialog::backdrop{background:rgba(0,0,0,.45)}
+dialog .dh{position:sticky;top:0;background:var(--card);padding:14px 16px;border-bottom:1px solid var(--line);
+  display:flex;justify-content:space-between;align-items:center;z-index:2}
+dialog .dh b{font-size:16px}
+dialog .db{padding:4px 16px 16px}
+dialog .df{position:sticky;bottom:0;background:var(--card);padding:12px 16px;border-top:1px solid var(--line);display:flex;gap:8px;justify-content:flex-end}
+.photos{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px}
+.drop{border:1.5px dashed var(--line);border-radius:12px;aspect-ratio:1/1;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;color:var(--sub);font-size:12.5px;cursor:pointer;overflow:hidden;position:relative;text-align:center;padding:6px}
+.drop img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.drop input{display:none}
+.ai{background:var(--accent-soft);border-radius:12px;padding:10px 12px;margin-top:10px;font-size:13px}
+.empty{text-align:center;color:var(--sub);padding:40px 10px}
+.empty .big{font-size:48px}
+.toast{position:fixed;left:50%;bottom:calc(92px + env(safe-area-inset-bottom));transform:translateX(-50%);
+  background:var(--ink);color:var(--bg);padding:9px 16px;border-radius:999px;font-size:13px;z-index:50;opacity:0;transition:opacity .2s;pointer-events:none}
+.toast.on{opacity:1}
+pre.out{white-space:pre-wrap;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px;font-family:inherit;font-size:13px;margin:8px 0}
+.history{font-size:12.5px;color:var(--sub);max-height:120px;overflow:auto}
+@media (max-width:420px){.items{grid-template-columns:1fr 1fr;gap:10px}.grid2{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+  <h1>👗 マイクローゼット</h1>
+  <div class="stats" id="hdrStats"></div>
+</header>
+
+<main>
+  <!-- クローゼット -->
+  <section class="view on" id="v-closet">
+    <div class="toolbar">
+      <input id="q" type="search" placeholder="ブランド・名前・色で検索">
+      <select id="fCat"><option value="">すべてのカテゴリ</option></select>
+      <select id="fStatus">
+        <option value="own">手元にある服</option>
+        <option value="listed">出品中</option>
+        <option value="gone">売却・手放した</option>
+        <option value="">すべて</option>
+      </select>
+      <select id="sort">
+        <option value="new">登録が新しい順</option>
+        <option value="wearAsc">着用回数が少ない順</option>
+        <option value="wearDesc">着用回数が多い順</option>
+        <option value="last">最後に着たのが古い順</option>
+        <option value="price">金額が高い順</option>
+        <option value="cpw">着用単価が高い順</option>
+      </select>
+    </div>
+    <div class="items" id="items"></div>
+  </section>
+
+  <!-- 買う前チェック -->
+  <section class="view" id="v-check">
+    <h2>🛑 買う前チェック</h2>
+    <p class="muted">お店で気になった服を入力すると、すでに持っている似た服と今月の出費を表示します。</p>
+    <div class="panel">
+      <div class="grid2">
+        <div><label class="f">カテゴリ</label><select id="cCat"></select></div>
+        <div><label class="f">色</label><input id="cColor" placeholder="例：ベージュ"></div>
+        <div><label class="f">ブランド（任意）</label><input id="cBrand"></div>
+        <div><label class="f">値段（円）</label><input id="cPrice" type="number" inputmode="numeric"></div>
+      </div>
+      <label class="f">気になった服の写真（任意・AI判定用）</label>
+      <input id="cPhoto" type="file" accept="image/*">
+      <div class="row" style="margin-top:12px">
+        <button class="btn primary" id="cRun">手持ちと比べる</button>
+        <button class="btn" id="cAi">🤖 AIに相談</button>
+      </div>
+    </div>
+    <div id="cResult"></div>
+  </section>
+
+  <!-- 月1見直し -->
+  <section class="view" id="v-review">
+    <h2>📦 月1見直し</h2>
+    <p class="muted" id="rInfo"></p>
+    <div class="panel">
+      <div class="grid2">
+        <div><label class="f">最後に着てから</label>
+          <select id="rDays"><option>60</option><option selected>90</option><option>180</option><option>365</option></select></div>
+        <div><label class="f">または 着用回数が</label>
+          <select id="rWears"><option value="1">1回未満</option><option value="3" selected>3回未満</option><option value="5">5回未満</option></select></div>
+      </div>
+      <p class="muted" style="margin:8px 0 0">※購入（登録）から30日以内の服は対象外。「残す」を選んだ服は30日間表示されません。</p>
+    </div>
+    <div class="panel list" id="rList"></div>
+  </section>
+
+  <!-- 出費 -->
+  <section class="view" id="v-money">
+    <h2>💸 出費の見える化</h2>
+    <div class="row" style="margin-bottom:10px"><select id="mYear" style="width:auto"></select></div>
+    <div class="kpis" id="mKpis"></div>
+    <div class="panel"><h3 style="margin-top:0">月別の購入額</h3><div class="bars" id="mMonths"></div></div>
+    <div class="panel"><h3 style="margin-top:0">カテゴリ別</h3><div class="bars" id="mCats"></div></div>
+    <div class="panel"><h3 style="margin-top:0">着用単価ワースト5（金額 ÷ 着用回数）</h3><div class="list" id="mCpw"></div></div>
+  </section>
+
+  <!-- 設定 -->
+  <section class="view" id="v-settings">
+    <h2>⚙️ 設定</h2>
+    <div class="panel">
+      <h3 style="margin-top:0">Claude API キー（タグ読み取り・AI相談用）</h3>
+      <p class="muted">キーはこの端末のブラウザにだけ保存され、Anthropic の API へ直接送信されます。未設定でも手入力で全機能を使えます。</p>
+      <input id="apiKey" type="password" placeholder="sk-ant-..." autocomplete="off">
+      <div class="row" style="margin-top:8px"><button class="btn primary" id="saveKey">保存</button><button class="btn" id="clearKey">削除</button></div>
+    </div>
+    <div class="panel">
+      <h3 style="margin-top:0">バックアップ</h3>
+      <p class="muted">データはこのブラウザ内に保存されています。機種変更やブラウザのデータ削除に備えて、定期的に書き出してください。</p>
+      <div class="row">
+        <button class="btn" id="exportBtn">JSONで書き出す（写真込み）</button>
+        <button class="btn" id="csvBtn">CSVで書き出す（一覧のみ）</button>
+        <button class="btn" id="importBtn">JSONを読み込む</button>
+        <input id="importFile" type="file" accept="application/json" hidden>
+      </div>
+    </div>
+    <div class="panel">
+      <h3 style="margin-top:0">カテゴリ</h3>
+      <p class="muted">カンマ区切りで編集できます。</p>
+      <textarea id="catEdit"></textarea>
+      <div class="row" style="margin-top:8px"><button class="btn" id="saveCats">保存</button></div>
+    </div>
+  </section>
+</main>
+
+<button class="fab" id="fab" title="服を登録">＋</button>
+
+<nav class="tabs">
+  <button data-v="closet" class="on"><span>👚</span>クローゼット</button>
+  <button data-v="check"><span>🛑</span>買う前</button>
+  <button data-v="review"><span>📦</span>見直し</button>
+  <button data-v="money"><span>💸</span>出費</button>
+  <button data-v="settings"><span>⚙️</span>設定</button>
+</nav>
+
+<!-- 登録・編集 -->
+<dialog id="dlg">
+  <form method="dialog" id="form">
+    <div class="dh"><b id="dlgTitle">服を登録</b><button class="btn small" value="cancel" formnovalidate>閉じる</button></div>
+    <div class="db">
+      <div class="photos">
+        <label class="drop" id="dropMain"><input type="file" accept="image/*" id="fPhoto">📸<br>服の写真<br><small>（フリマ用にきれいに）</small></label>
+        <label class="drop" id="dropTag"><input type="file" accept="image/*" id="fTag">🏷️<br>タグの写真<br><small>（AIで自動入力）</small></label>
+      </div>
+      <div class="row" style="margin-top:8px">
+        <button type="button" class="btn small" id="aiRead">🤖 写真から自動入力</button>
+        <span class="muted" id="aiStatus"></span>
+      </div>
+      <label class="f">名前 *</label><input id="fName" required placeholder="例：ウールVネックニット">
+      <div class="grid2">
+        <div><label class="f">カテゴリ</label><select id="fCatSel"></select></div>
+        <div><label class="f">色</label><input id="fColor"></div>
+        <div><label class="f">ブランド</label><input id="fBrand" list="brandList"></div>
+        <div><label class="f">サイズ</label><input id="fSize"></div>
+        <div><label class="f">素材</label><input id="fMaterial"></div>
+        <div><label class="f">購入場所</label><input id="fShop"></div>
+        <div><label class="f">購入日</label><input id="fDate" type="date"></div>
+        <div><label class="f">金額（円）</label><input id="fPrice" type="number" inputmode="numeric" min="0"></div>
+        <div><label class="f">使用感（状態）</label>
+          <select id="fCond">
+            <option>新品・未使用</option><option>未使用に近い</option><option selected>目立った傷や汚れなし</option>
+            <option>やや傷や汚れあり</option><option>傷や汚れあり</option><option>全体的に状態が悪い</option>
+          </select></div>
+        <div><label class="f">ステータス</label>
+          <select id="fStat"><option value="own">手元にある</option><option value="listed">出品中</option>
+            <option value="sold">売却済み</option><option value="gone">手放した</option></select></div>
+        <div><label class="f">シーズン</label>
+          <select id="fSeason"><option value="">—</option><option>春夏</option><option>秋冬</option><option>オールシーズン</option></select></div>
+        <div><label class="f">売れた金額（円）</label><input id="fSold" type="number" inputmode="numeric" min="0"></div>
+      </div>
+      <label class="f">メモ（着心地・合わせ方・気になる点など）</label><textarea id="fMemo"></textarea>
+      <div id="histWrap" hidden>
+        <label class="f">着用履歴 <span id="histCount"></span></label>
+        <div class="row" style="margin-bottom:6px"><input id="wearDate" type="date" style="width:auto"><button type="button" class="btn small" id="addWear">この日に着た</button></div>
+        <div class="history" id="hist"></div>
+      </div>
+    </div>
+    <div class="df">
+      <button type="button" class="btn danger" id="delBtn" hidden>削除</button>
+      <span style="flex:1"></span>
+      <button class="btn primary" value="save" id="saveBtn">保存</button>
+    </div>
+  </form>
+</dialog>
+<datalist id="brandList"></datalist>
+
+<!-- 出品文 -->
+<dialog id="dlgSell">
+  <div class="dh"><b>フリマ出品文</b><button class="btn small" onclick="this.closest('dialog').close()">閉じる</button></div>
+  <div class="db">
+    <pre class="out" id="sellText"></pre>
+    <div class="row">
+      <button class="btn primary" id="copySell">コピー</button>
+      <button class="btn" id="aiSell">🤖 AIで整える</button>
+      <button class="btn" id="markListed">出品中にする</button>
+    </div>
+    <p class="muted" id="sellStatus"></p>
+  </div>
+</dialog>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ===================== 保存（IndexedDB） =====================
+const DB_NAME = 'closet-db', STORE = 'items';
+let db;
+function openDB(){
+  return new Promise((res, rej) => {
+    const r = indexedDB.open(DB_NAME, 1);
+    r.onupgradeneeded = () => r.result.createObjectStore(STORE, {keyPath:'id'});
+    r.onsuccess = () => res(r.result);
+    r.onerror = () => rej(r.error);
+  });
+}
+function tx(mode, fn){
+  return new Promise((res, rej) => {
+    const t = db.transaction(STORE, mode); const s = t.objectStore(STORE);
+    const out = fn(s); t.oncomplete = () => res(out && out.result); t.onerror = () => rej(t.error);
+  });
+}
+const dbAll = () => tx('readonly', s => s.getAll());
+const dbPut = it => tx('readwrite', s => s.put(it));
+const dbDel = id => tx('readwrite', s => s.delete(id));
+
+const ls = {
+  get(k, d){ try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch { return d; } },
+  set(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch {} },
+  del(k){ try { localStorage.removeItem(k); } catch {} }
+};
+
+// ===================== 状態 =====================
+const DEFAULT_CATS = ['トップス','シャツ・ブラウス','ニット','アウター','ワンピース','パンツ','スカート','バッグ','靴','アクセサリー','その他'];
+const CAT_ICON = {'トップス':'👕','シャツ・ブラウス':'👔','ニット':'🧶','アウター':'🧥','ワンピース':'👗','パンツ':'👖','スカート':'🩱','バッグ':'👜','靴':'👟','アクセサリー':'💍'};
+let cats = ls.get('cats', DEFAULT_CATS);
+let items = [];
+let editing = null;   // 編集中アイテム
+let draftPhoto = null, draftTag = null;
+
+const $ = s => document.querySelector(s);
+const today = () => new Date().toISOString().slice(0,10);
+const yen = n => (n == null || n === '' || isNaN(n)) ? '—' : '¥' + Number(n).toLocaleString('ja-JP');
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const daysSince = d => d ? Math.floor((Date.now() - new Date(d).getTime()) / 864e5) : null;
+const wearCount = it => (it.wears || []).length;
+const lastWear = it => (it.wears || []).slice().sort().pop() || null;
+const cpw = it => it.price ? Math.round(it.price / Math.max(1, wearCount(it))) : null;
+const isOwn = it => (it.status || 'own') === 'own';
+const icon = it => CAT_ICON[it.category] || '🧺';
+
+function toast(msg){ const t = $('#toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('on'), 2200); }
+
+// ===================== 画像処理 =====================
+function resizeImage(file, max = 1200, q = 0.85){
+  return new Promise((res, rej) => {
+    const img = new Image(); const url = URL.createObjectURL(file);
+    img.onload = () => {
+      const r = Math.min(1, max / Math.max(img.width, img.height));
+      const c = document.createElement('canvas'); c.width = Math.round(img.width * r); c.height = Math.round(img.height * r);
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+      URL.revokeObjectURL(url); res(c.toDataURL('image/jpeg', q));
+    };
+    img.onerror = rej; img.src = url;
+  });
+}
+
+// ===================== Claude API =====================
+const MODEL = 'claude-opus-5-5';
+async function askClaude(content, {maxTokens = 2000, effort = 'low'} = {}){
+  const key = ls.get('apiKey', '');
+  if (!key) throw new Error('設定タブで Claude API キーを登録してください');
+  const r = await fetch('https://api.anthropic.com/v1/messages', {
+    method: 'POST',
+    headers: {
+      'content-type': 'application/json',
+      'x-api-key': key,
+      'anthropic-version': '2026-10-21',
+      'anthropic-beta': 'server-side-fallback-2026-07-01',
+      'anthropic-dangerous-direct-browser-access': 'true'
+    },
+    body: JSON.stringify({
+      model: MODEL, max_tokens: maxTokens,
+      output_config: {effort},
+      fallbacks: 'default',
+      messages: [{role: 'user', content}]
+    })
+  });
+  const data = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(data?.error?.message || ('APIエラー ' + r.status));
+  if (data.stop_reason === 'refusal') throw new Error('AIが回答を控えました。手入力してください');
+  return (data.content || []).filter(b => b.type === 'text').map(b => b.text).join('\n').trim();
+}
+const imgBlock = dataUrl => ({type:'image', source:{type:'base64', media_type:'image/jpeg', data: dataUrl.split(',')[1]}});
+function parseJSON(text){
+  const m = text.match(/\{[\s\S]*\}/); if (!m) throw new Error('読み取り結果を解析できませんでした');
+  return JSON.parse(m[0]);
+}
+
+// ===================== 一覧 =====================
+function renderHeader(){
+  const own = items.filter(isOwn);
+  const ym = today().slice(0,7);
+  const month = items.filter(i => (i.purchaseDate || '').startsWith(ym)).reduce((a,i) => a + (+i.price || 0), 0);
+  $('#hdrStats').textContent = `手元に ${own.length} 着 ・ 今月の購入 ${yen(month)}`;
+}
+
+function renderCloset(){
+  const q = $('#q').value.trim().toLowerCase(), fc = $('#fCat').value, fs = $('#fStatus').value, so = $('#sort').value;
+  let list = items.filter(it => {
+    const st = it.status || 'own';
+    if (fs === 'own' && st !== 'own') return false;
+    if (fs === 'listed' && st !== 'listed') return false;
+    if (fs === 'gone' && !(st === 'sold' || st === 'gone')) return false;
+    if (fc && it.category !== fc) return false;
+    if (q && ![it.name, it.brand, it.color, it.memo, it.material].join(' ').toLowerCase().includes(q)) return false;
+    return true;
+  });
+  const sorters = {
+    new: (a,b) => (b.createdAt||'').localeCompare(a.createdAt||''),
+    wearAsc: (a,b) => wearCount(a) - wearCount(b),
+    wearDesc: (a,b) => wearCount(b) - wearCount(a),
+    last: (a,b) => (lastWear(a)||'').localeCompare(lastWear(b)||''),
+    price: (a,b) => (+b.price||0) - (+a.price||0),
+    cpw: (a,b) => (cpw(b)||0) - (cpw(a)||0),
+  };
+  list.sort(sorters[so]);
+  const box = $('#items');
+  if (!list.length){
+    box.innerHTML = items.length
+      ? `<div class="empty" style="grid-column:1/-1">条件に合う服がありません</div>`
+      : `<div class="empty" style="grid-column:1/-1"><div class="big">👗</div><p>まだ服が登録されていません。<br>右下の「＋」から1着ずつ登録しましょう。<br>タグも撮ると、AIがブランドや素材を読み取ります。</p></div>`;
+    return;
+  }
+  box.innerHTML = list.map(it => {
+    const lw = lastWear(it), d = daysSince(lw);
+    const st = {listed:'出品中', sold:'売却済み', gone:'手放した'}[it.status];
+    return `<div class="card">
+      <div class="ph" data-edit="${it.id}">${it.photo ? `<img src="${it.photo}" alt="">` : icon(it)}${st ? `<span class="badge">${st}</span>` : ''}</div>
+      <div class="body">
+        <div class="t">${esc(it.name)}</div>
+        <div class="m">${esc(it.brand || 'ブランド未入力')}${it.color ? ' ・ ' + esc(it.color) : ''}</div>
+        <div class="m">着用 ${wearCount(it)}回 ・ ${lw ? (d === 0 ? '今日' : d + '日前') : '未着用'}</div>
+        <div class="m">${yen(it.price)}${cpw(it) ? `（1回 ${yen(cpw(it))}）` : ''}</div>
+        ${isOwn(it) ? `<div class="acts"><button class="btn small primary" data-wear="${it.id}">今日着た</button></div>` : ''}
+      </div></div>`;
+  }).join('');
+}
+
+function renderAll(){
+  renderHeader(); renderCloset();
+  if ($('#v-review').classList.contains('on')) renderReview();
+  if ($('#v-money').classList.contains('on')) renderMoney();
+  $('#brandList').innerHTML = [...new Set(items.map(i => i.brand).filter(Boolean))].map(b => `<option value="${esc(b)}">`).join('');
+}
+
+function fillCatSelects(){
+  const opts = cats.map(c => `<option>${esc(c)}</option>`).join('');
+  $('#fCat').innerHTML = `<option value="">すべてのカテゴリ</option>` + opts;
+  $('#fCatSel').innerHTML = opts; $('#cCat').innerHTML = opts;
+  $('#catEdit').value = cats.join(', ');
+}
+
+// ===================== 着用記録 =====================
+async function addWear(id, date = today()){
+  const it = items.find(i => i.id === id); if (!it) return;
+  it.wears = it.wears || [];
+  if (it.wears.includes(date)) { toast('この日はすでに記録済みです'); return; }
+  it.wears.push(date); it.wears.sort();
+  await dbPut(it); renderAll();
+  toast(`「${it.name}」 ${wearCount(it)}回目の着用を記録しました`);
+}
+
+// ===================== 登録・編集ダイアログ =====================
+const F = {name:'#fName', category:'#fCatSel', color:'#fColor', brand:'#fBrand', size:'#fSize', material:'#fMaterial',
+  shop:'#fShop', purchaseDate:'#fDate', price:'#fPrice', condition:'#fCond', status:'#fStat', season:'#fSeason', soldPrice:'#fSold', memo:'#fMemo'};
+
+function setDrop(el, src, label){
+  el.querySelectorAll('img').forEach(i => i.remove());
+  if (src){ const img = new Image(); img.src = src; el.appendChild(img); }
+}
+function openEditor(it){
+  editing = it || null;
+  $('#dlgTitle').textContent = it ? '服を編集' : '服を登録';
+  draftPhoto = it?.photo || null; draftTag = it?.tagPhoto || null;
+  setDrop($('#dropMain'), draftPhoto); setDrop($('#dropTag'), draftTag);
+  for (const [k, sel] of Object.entries(F)) $(sel).value = it?.[k] ?? '';
+  if (!it){ $('#fDate').value = today(); $('#fCond').value = '目立った傷や汚れなし'; $('#fStat').value = 'own'; $('#fCatSel').value = cats[0]; }
+  if (!$('#fCond').value) $('#fCond').value = '目立った傷や汚れなし';
+  if (!$('#fStat').value) $('#fStat').value = 'own';
+  $('#delBtn').hidden = !it; $('#histWrap').hidden = !it; $('#aiStatus').textContent = '';
+  $('#wearDate').value = today();
+  renderHist();
+  $('#dlg').showModal();
+}
+function renderHist(){
+  if (!editing) return;
+  const w = (editing.wears || []).slice().sort().reverse();
+  $('#histCount').textContent = `（${w.length}回）`;
+  $('#hist').innerHTML = w.length ? w.map(d => `<span class="tag">${d} <a href="#" data-unwear="${d}" style="color:inherit">×</a></span>`).join(' ') : 'まだ着用記録がありません';
+}
+
+$('#fPhoto').onchange = async e => { const f = e.target.files[0]; if (!f) return; draftPhoto = await resizeImage(f); setDrop($('#dropMain'), draftPhoto); };
+$('#fTag').onchange = async e => { const f = e.target.files[0]; if (!f) return; draftTag = await resizeImage(f, 1400, 0.9); setDrop($('#dropTag'), draftTag); };
+
+$('#aiRead').onclick = async () => {
+  if (!draftPhoto && !draftTag) { toast('服かタグの写真を先に追加してください'); return; }
+  const st = $('#aiStatus'); st.textContent = '読み取り中…'; $('#aiRead').disabled = true;
+  try {
+    const content = [];
+    if (draftPhoto) content.push({type:'text', text:'【服の写真】'}, imgBlock(draftPhoto));
+    if (draftTag) content.push({type:'text', text:'【タグの写真】'}, imgBlock(draftTag));
+    content.push({type:'text', text:
+`洋服の管理アプリに登録するため、写真から情報を読み取ってください。
+読み取れない項目は空文字にしてください。推測で埋めないこと（ただし色とカテゴリは写真から判断してOK）。
+category は次のどれか1つ: ${cats.join(' / ')}
+condition は次のどれか1つ: 新品・未使用 / 未使用に近い / 目立った傷や汚れなし / やや傷や汚れあり / 傷や汚れあり / 全体的に状態が悪い
+price はタグに価格が印字されている場合のみ数値（円、税込があれば税込）。
+次のJSONだけを出力してください:
+{"name":"日本語の短い商品名（例：ウールVネックニット）","category":"","color":"","brand":"","size":"","material":"","price":"","condition":"","season":"春夏/秋冬/オールシーズン/空","memo":"洗濯表示など気づいた点を1行で"}`});
+    const j = parseJSON(await askClaude(content));
+    let filled = 0;
+    for (const [k, sel] of Object.entries(F)){
+      if (j[k] == null || j[k] === '') continue;
+      const el = $(sel);
+      if (el.value && k !== 'condition' && k !== 'category') continue; // 手入力済みは上書きしない
+      if (el.tagName === 'SELECT' && ![...el.options].some(o => (o.value || o.text) === String(j[k]))) continue;
+      el.value = k === 'price' ? String(j[k]).replace(/[^\d]/g, '') : j[k]; filled++;
+    }
+    st.textContent = `✅ ${filled}項目を入力しました。内容を確認してください`;
+  } catch (e) { st.textContent = '⚠️ ' + e.message; }
+  $('#aiRead').disabled = false;
+};
+
+$('#form').addEventListener('submit', async e => {
+  const action = e.submitter?.value;
+  if (action !== 'save') return;
+  e.preventDefault();
+  if (!$('#fName').value.trim()) { $('#fName').focus(); return; }
+  const it = editing || {id: crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random(), createdAt: new Date().toISOString(), wears: []};
+  for (const [k, sel] of Object.entries(F)) it[k] = $(sel).value.trim();
+  it.price = it.price === '' ? null : Number(it.price);
+  it.soldPrice = it.soldPrice === '' ? null : Number(it.soldPrice);
+  it.photo = draftPhoto; it.tagPhoto = draftTag; it.updatedAt = new Date().toISOString();
+  await dbPut(it);
+  if (!editing) items.push(it);
+  $('#dlg').close(); renderAll();
+  toast(editing ? '保存しました' : `「${it.name}」を登録しました`);
+  if (!editing) checkDupOnRegister(it);
+});
+
+function checkDupOnRegister(it){
+  const sim = similarItems({category: it.category, color: it.color, brand: it.brand}).filter(x => x.it.id !== it.id && x.score >= 3);
+  if (sim.length) setTimeout(() => toast(`似た服が他に ${sim.length} 着あります（買う前チェックで確認できます）`), 2400);
+}
+
+$('#delBtn').onclick = async () => {
+  if (!editing || !confirm(`「${editing.name}」を削除しますか？（元に戻せません）`)) return;
+  await dbDel(editing.id); items = items.filter(i => i.id !== editing.id);
+  $('#dlg').close(); renderAll(); toast('削除しました');
+};
+$('#addWear').onclick = async () => { if (!editing) return; await addWear(editing.id, $('#wearDate').value || today()); renderHist(); };
+$('#hist').onclick = async e => {
+  const d = e.target.dataset.unwear; if (!d) return; e.preventDefault();
+  editing.wears = editing.wears.filter(x => x !== d); await dbPut(editing); renderHist(); renderAll();
+};
+
+// ===================== 買う前チェック =====================
+const norm = s => String(s || '').toLowerCase().replace(/\s/g, '');
+function similarItems({category, color, brand}){
+  return items.filter(isOwn).map(it => {
+    let score = 0;
+    if (category && it.category === category) score += 2;
+    if (color && it.color && (norm(it.color).includes(norm(color)) || norm(color).includes(norm(it.color)))) score += 2;
+    if (brand && it.brand && norm(it.brand) === norm(brand)) score += 1;
+    return {it, score};
+  }).filter(x => x.score >= 2).sort((a,b) => b.score - a.score);
+}
+function spendSummary(){
+  const ym = today().slice(0,7), y = today().slice(0,4);
+  const sum = f => items.filter(f).reduce((a,i) => a + (+i.price || 0), 0);
+  return {month: sum(i => (i.purchaseDate||'').startsWith(ym)), year: sum(i => (i.purchaseDate||'').startsWith(y))};
+}
+$('#cRun').onclick = () => {
+  const q = {category: $('#cCat').value, color: $('#cColor').value.trim(), brand: $('#cBrand').value.trim()};
+  const price = +$('#cPrice').value || 0;
+  const sim = similarItems(q), sp = spendSummary();
+  const sameCat = items.filter(i => isOwn(i) && i.category === q.category);
+  const unworn = sameCat.filter(i => wearCount(i) < 3);
+  const lines = [];
+  if (sim.length) lines.push(`⚠️ 似た服を <b>${sim.length}着</b> 持っています`);
+  if (unworn.length) lines.push(`🙈 同じカテゴリで着用3回未満の服が <b>${unworn.length}着</b> あります`);
+  lines.push(`💸 今月はすでに <b>${yen(sp.month)}</b>${price ? ` → 買うと <b>${yen(sp.month + price)}</b>` : ''}（今年 ${yen(sp.year)}）`);
+  $('#cResult').innerHTML = `
+    <div class="panel">${lines.map(l => `<div style="margin:3px 0">${l}</div>`).join('')}
+      <h3>自分に聞いてみる</h3>
+      <div class="muted">□ 手持ちの服と3通り以上コーデが組める？<br>□ 似た服より明らかに良いところがある？<br>□ 1週間後も欲しい？（いったん保留もアリ）<br>□ ${price ? `30回着たら1回 ${yen(Math.round(price/30))}。` : ''}30回以上着るイメージがある？</div>
+    </div>
+    <div class="panel list">${sim.length ? sim.map(({it}) => liHTML(it)).join('') : '<div class="muted">似ている服は見つかりませんでした。</div>'}</div>`;
+};
+$('#cAi').onclick = async () => {
+  const out = document.createElement('div'); out.className = 'panel'; out.innerHTML = '🤖 相談中…';
+  $('#cResult').prepend(out);
+  try {
+    const f = $('#cPhoto').files[0];
+    const own = items.filter(isOwn).map(i => `- ${i.name}／${i.category}／${i.color||''}／${i.brand||''}／${yen(i.price)}／着用${wearCount(i)}回`).join('\n') || '（まだ登録なし）';
+    const sp = spendSummary();
+    const content = [];
+    if (f) content.push(imgBlock(await resizeImage(f, 1000)));
+    content.push({type:'text', text:
+`私は服をつい衝動買いしてしまうので、買う前に冷静になりたいです。
+検討中の服: カテゴリ=${$('#cCat').value}、色=${$('#cColor').value||'不明'}、ブランド=${$('#cBrand').value||'不明'}、値段=${yen(+$('#cPrice').value)}${f ? '（写真あり）' : ''}
+今月の服の出費: ${yen(sp.month)}、今年: ${yen(sp.year)}
+
+手持ちの服:
+${own}
+
+1) 手持ちに似ている服があれば具体的に挙げる 2) この服を買うと増えるコーデの幅 3) 買う／見送る／1週間保留 のおすすめと理由
+を、やさしく率直に、日本語で300字程度で答えてください。`});
+    const ans = await askClaude(content, {maxTokens: 3000});
+    out.innerHTML = `<b>🤖 AIの意見</b><pre class="out">${esc(ans)}</pre>`;
+  } catch (e) { out.innerHTML = '⚠️ ' + esc(e.message); }
+};
+
+function liHTML(it, extra = ''){
+  const lw = lastWear(it);
+  return `<div class="li">
+    ${it.photo ? `<img class="thumb" src="${it.photo}" alt="">` : `<div class="thumb">${icon(it)}</div>`}
+    <div class="grow"><div class="t">${esc(it.name)}</div>
+      <div class="muted">${esc(it.brand||'')} ${esc(it.color||'')} ・ 着用${wearCount(it)}回 ・ ${lw ? `最終 ${lw}` : '未着用'} ・ ${yen(it.price)}</div>${extra}</div>
+    <button class="btn small" data-edit="${it.id}">詳細</button></div>`;
+}
+
+// ===================== 月1見直し =====================
+function renderReview(){
+  const days = +$('#rDays').value, minW = +$('#rWears').value;
+  const last = ls.get('lastReview', null);
+  $('#rInfo').textContent = last ? `前回の見直し: ${last}（${daysSince(last)}日前）` : '月に1回、着ていない服を見直してフリマ出品を検討しましょう。';
+  const now = Date.now();
+  const cand = items.filter(isOwn).filter(it => {
+    if (it.keepUntil && new Date(it.keepUntil).getTime() > now) return false;
+    const base = it.purchaseDate || it.createdAt?.slice(0,10);
+    if (daysSince(base) != null && daysSince(base) < 30) return false;
+    const lw = lastWear(it);
+    const idle = lw ? daysSince(lw) : daysSince(base);
+    return idle >= days || wearCount(it) < minW;
+  }).sort((a,b) => wearCount(a) - wearCount(b));
+  $('#rList').innerHTML = cand.length ? cand.map(it => {
+    const lw = lastWear(it), idle = lw ? daysSince(lw) : null;
+    const reason = [wearCount(it) < minW ? `<span class="tag warn">着用${wearCount(it)}回</span>` : '', idle != null && idle >= days ? `<span class="tag warn">${idle}日着ていない</span>` : (!lw ? '<span class="tag warn">一度も着ていない</span>' : '')].join('');
+    return liHTML(it, `<div style="margin-top:4px">${reason}</div>
+      <div class="row" style="margin-top:6px"><button class="btn small" data-keep="${it.id}">残す</button><button class="btn small primary" data-sell="${it.id}">出品文を作る</button></div>`);
+  }).join('') + `<div style="padding-top:12px"><button class="btn" id="doneReview">今月の見直し完了</button></div>`
+    : `<div class="empty"><div class="big">✨</div>見直し対象の服はありません。よく着られています！</div>`;
+  const dr = $('#doneReview'); if (dr) dr.onclick = () => { ls.set('lastReview', today()); renderReview(); toast('お疲れさまでした！また来月'); };
+}
+$('#rDays').onchange = renderReview; $('#rWears').onchange = renderReview;
+
+// ===================== 出品文 =====================
+let sellItem = null;
+function sellTemplate(it){
+  return `【${it.brand || 'ノーブランド'}】${it.name}${it.color ? ' ' + it.color : ''}${it.size ? ' ' + it.size : ''}
+
+ご覧いただきありがとうございます。
+
+■ブランド：${it.brand || 'ー'}
+■カテゴリ：${it.category || 'ー'}
+■サイズ：${it.size || 'ー'}
+■カラー：${it.color || 'ー'}
+■素材：${it.material || 'ー'}
+■購入時期：${it.purchaseDate ? it.purchaseDate.slice(0,7).replace('-', '年') + '月' : 'ー'}${it.shop ? '（' + it.shop + 'で購入）' : ''}
+■着用回数：${wearCount(it)}回程度
+■状態：${it.condition || 'ー'}
+
+${it.season ? it.season + 'に活躍するアイテムです。\n' : ''}自宅保管のため、神経質な方はご遠慮ください。
+#${(it.brand || '').replace(/\s/g,'')} #${it.category || ''}`;
+}
+function openSell(it){
+  sellItem = it; $('#sellText').textContent = sellTemplate(it); $('#sellStatus').textContent = '';
+  $('#markListed').hidden = !isOwn(it); $('#dlgSell').showModal();
+}
+$('#copySell').onclick = async () => {
+  try { await navigator.clipboard.writeText($('#sellText').textContent); toast('コピーしました'); }
+  catch { toast('コピーできませんでした。長押しで選択してください'); }
+};
+$('#aiSell').onclick = async () => {
+  const st = $('#sellStatus'); st.textContent = '🤖 作成中…';
+  try {
+    const content = [];
+    if (sellItem.photo) content.push(imgBlock(sellItem.photo));
+    content.push({type:'text', text:
+`フリマアプリ（メルカリ等）の出品文を作ってください。下書きと写真をもとに、事実は変えずに、魅力が伝わるよう自然に整えてください。
+1行目はタイトル（40文字以内、ブランド・アイテム・色・サイズを含める）。その後に説明文。ハッシュタグを最後に3〜5個。
+相場から見たおすすめ出品価格（円）も最後に「参考価格：」として1行で添えてください（購入価格 ${yen(sellItem.price)}）。出力は出品文のみ。
+
+下書き:
+${sellTemplate(sellItem)}`});
+    $('#sellText').textContent = await askClaude(content, {maxTokens: 3000});
+    st.textContent = '✅ 整えました。内容を確認してから使ってください';
+  } catch (e) { st.textContent = '⚠️ ' + e.message; }
+};
+$('#markListed').onclick = async () => {
+  sellItem.status = 'listed'; await dbPut(sellItem); $('#dlgSell').close(); renderAll(); toast('出品中にしました');
+};
+
+// ===================== 出費 =====================
+function renderMoney(){
+  const years = [...new Set(items.map(i => (i.purchaseDate || '').slice(0,4)).filter(Boolean).concat(today().slice(0,4)))].sort().reverse();
+  const sel = $('#mYear'), cur = sel.value || today().slice(0,4);
+  sel.innerHTML = years.map(y => `<option ${y === cur ? 'selected' : ''}>${y}</option>`).join('');
+  const y = sel.value;
+  const inYear = items.filter(i => (i.purchaseDate || '').startsWith(y));
+  const total = inYear.reduce((a,i) => a + (+i.price || 0), 0);
+  const sold = items.filter(i => i.status === 'sold').reduce((a,i) => a + (+i.soldPrice || 0), 0);
+  const own = items.filter(isOwn);
+  const unworn = own.filter(i => wearCount(i) === 0);
+  const unwornVal = unworn.reduce((a,i) => a + (+i.price || 0), 0);
+  $('#mKpis').innerHTML = [
+    [yen(total), `${y}年の購入額（${inYear.length}着）`],
+    [yen(Math.round(total / (y === today().slice(0,4) ? new Date().getMonth() + 1 : 12))), '月平均'],
+    [`${unworn.length}着`, `一度も着ていない服（${yen(unwornVal)}分）`],
+    [yen(sold), 'フリマで回収した金額（累計）'],
+  ].map(([v,l]) => `<div class="kpi"><div class="v">${v}</div><div class="l">${l}</div></div>`).join('');
+  const months = Array.from({length:12}, (_, m) => {
+    const k = `${y}-${String(m+1).padStart(2,'0')}`;
+    return [`${m+1}月`, inYear.filter(i => i.purchaseDate.startsWith(k)).reduce((a,i) => a + (+i.price||0), 0)];
+  });
+  $('#mMonths').innerHTML = bars(months);
+  const byCat = {}; inYear.forEach(i => byCat[i.category || 'その他'] = (byCat[i.category || 'その他'] || 0) + (+i.price || 0));
+  $('#mCats').innerHTML = bars(Object.entries(byCat).sort((a,b) => b[1] - a[1])) || '<div class="muted">この年の購入記録はありません</div>';
+  const worst = own.filter(i => i.price).sort((a,b) => cpw(b) - cpw(a)).slice(0,5);
+  $('#mCpw').innerHTML = worst.length ? worst.map(it => liHTML(it, `<div><span class="tag">1回あたり ${yen(cpw(it))}</span></div>`)).join('') : '<div class="muted">金額が登録された服がありません</div>';
+}
+function bars(rows){
+  const max = Math.max(1, ...rows.map(r => r[1]));
+  return rows.map(([l,v]) => `<div class="bar"><span>${esc(l)}</span><div class="track"><div class="fill" style="width:${v/max*100}%"></div></div><span class="n">${yen(v)}</span></div>`).join('');
+}
+$('#mYear').onchange = renderMoney;
+
+// ===================== 設定 =====================
+$('#apiKey').value = ls.get('apiKey', '') ? '••••••••（保存済み）' : '';
+$('#apiKey').onfocus = e => { if (e.target.value.startsWith('•')) e.target.value = ''; };
+$('#saveKey').onclick = () => { const v = $('#apiKey').value.trim(); if (!v || v.startsWith('•')) return; ls.set('apiKey', v); $('#apiKey').value = '••••••••（保存済み）'; toast('APIキーを保存しました'); };
+$('#clearKey').onclick = () => { ls.del('apiKey'); $('#apiKey').value = ''; toast('APIキーを削除しました'); };
+$('#saveCats').onclick = () => {
+  const c = $('#catEdit').value.split(/[,、，]/).map(s => s.trim()).filter(Boolean);
+  if (!c.length) return; cats = c; ls.set('cats', cats); fillCatSelects(); toast('カテゴリを保存しました');
+};
+function download(name, text, type){
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], {type})); a.download = name; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+$('#exportBtn').onclick = () => download(`closet-${today()}.json`, JSON.stringify({version:1, cats, items}), 'application/json');
+$('#csvBtn').onclick = () => {
+  const cols = ['name','category','brand','color','size','material','shop','purchaseDate','price','condition','season','status','soldPrice','memo'];
+  const head = ['名前','カテゴリ','ブランド','色','サイズ','素材','購入場所','購入日','金額','使用感','シーズン','ステータス','売却額','メモ','着用回数','最終着用日'];
+  const q = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
+  const rows = items.map(i => [...cols.map(c => i[c]), wearCount(i), lastWear(i) || ''].map(q).join(','));
+  download(`closet-${today()}.csv`, '﻿' + [head.map(q).join(','), ...rows].join('\n'), 'text/csv');
+};
+$('#importBtn').onclick = () => $('#importFile').click();
+$('#importFile').onchange = async e => {
+  const f = e.target.files[0]; if (!f) return;
+  try {
+    const data = JSON.parse(await f.text());
+    if (!Array.isArray(data.items)) throw new Error();
+    if (!confirm(`${data.items.length}着のデータを読み込みます。同じIDの服は上書きされます。よろしいですか？`)) return;
+    for (const it of data.items) await dbPut(it);
+    if (Array.isArray(data.cats)) { cats = data.cats; ls.set('cats', cats); fillCatSelects(); }
+    items = await dbAll(); renderAll(); toast('読み込みました');
+  } catch { toast('ファイルを読み込めませんでした'); }
+  e.target.value = '';
+};
+
+// ===================== イベント =====================
+document.querySelectorAll('nav.tabs button').forEach(b => b.onclick = () => {
+  document.querySelectorAll('nav.tabs button').forEach(x => x.classList.toggle('on', x === b));
+  document.querySelectorAll('.view').forEach(v => v.classList.toggle('on', v.id === 'v-' + b.dataset.v));
+  $('#fab').hidden = b.dataset.v !== 'closet';
+  if (b.dataset.v === 'review') renderReview();
+  if (b.dataset.v === 'money') renderMoney();
+  window.scrollTo(0, 0);
+});
+document.body.addEventListener('click', e => {
+  const t = e.target.closest('[data-edit],[data-wear],[data-keep],[data-sell]'); if (!t) return;
+  const find = id => items.find(i => i.id === id);
+  if (t.dataset.edit) openEditor(find(t.dataset.edit));
+  if (t.dataset.wear) addWear(t.dataset.wear);
+  if (t.dataset.sell) openSell(find(t.dataset.sell));
+  if (t.dataset.keep) (async () => {
+    const it = find(t.dataset.keep); it.keepUntil = new Date(Date.now() + 30 * 864e5).toISOString();
+    await dbPut(it); renderReview(); toast('30日後にまた確認します');
+  })();
+});
+$('#fab').onclick = () => openEditor(null);
+['#q','#fCat','#fStatus','#sort'].forEach(s => $(s).addEventListener('input', renderCloset));
+
+// ===================== 起動 =====================
+(async () => {
+  fillCatSelects();
+  try { db = await openDB(); items = await dbAll(); }
+  catch { toast('保存領域を開けませんでした（プライベートモードでは保存されません）'); }
+  renderAll();
+  const last = ls.get('lastReview', null);
+  if (items.length && (!last || daysSince(last) >= 30)) setTimeout(() => toast('📦 月1見直しの時期です（見直しタブ）'), 1200);
+})();
+</script>
+</body>
+</html>

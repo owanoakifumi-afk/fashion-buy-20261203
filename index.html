@@ -56,7 +56,22 @@ header .stats{color:var(--sub);font-size:11.5px;letter-spacing:.06em;text-align:
 .catlist button.empty-cat{color:var(--sub)}
 .drawer .sec{padding:8px 24px 0;margin-top:14px;border-top:1px solid var(--line)}
 .drawer{overflow-x:hidden}
-.searchbox{position:relative;margin:2px 24px 10px}
+.searchrow{display:flex;align-items:center;gap:0;margin:2px 24px 10px}
+.searchbox{position:relative;flex:1;min-width:0;margin:0}
+.searchrow .cancel{flex:none;border:0;background:none;font:inherit;font-size:12.5px;letter-spacing:.06em;color:var(--ink);cursor:pointer;
+  max-width:0;padding:0;overflow:hidden;white-space:nowrap;opacity:0;transition:max-width .25s,opacity .2s,padding .25s}
+.drawer.searching .searchrow .cancel{max-width:7em;padding:8px 0 8px 14px;opacity:1}
+.filtersum{margin:-4px 24px 8px;font-size:11px;color:var(--sub);letter-spacing:.06em}
+.searchpanel{padding:4px 24px 8px;animation:panelIn .22s ease-out}
+@keyframes panelIn{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+.chiphead{font-size:11px;color:var(--sub);letter-spacing:.12em;margin:16px 0 8px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1px solid var(--line);background:transparent;color:var(--ink);font:inherit;font-size:12.5px;letter-spacing:.06em;padding:8px 14px;border-radius:2px;cursor:pointer;transition:background .15s,color .15s,border-color .15s}
+.chip:active{background:var(--soft)}
+.chip[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.panelacts{display:flex;justify-content:space-between;align-items:center;margin-top:24px}
+.drawer.searching .levels{display:none}
+@media (prefers-reduced-motion: reduce){.searchpanel{animation:none}.searchrow .cancel{transition:none}}
 .searchbox svg{position:absolute;left:12px;top:50%;transform:translateY(-50%);width:17px;height:17px;fill:none;stroke:var(--sub);stroke-width:1.3;stroke-linecap:round;pointer-events:none}
 .searchbox input{background:var(--soft);border:1px solid transparent;border-radius:2px;padding:10px 12px 10px 38px;font-size:16px;letter-spacing:.04em}
 .searchbox input:focus{border-color:var(--line);background:var(--card)}
@@ -308,9 +323,20 @@ pre.out{white-space:pre-wrap;background:var(--bg);padding:14px;font-family:inher
 <div class="scrim" id="scrim"></div>
 <aside class="drawer" id="drawer" aria-hidden="true" aria-label="服の種類">
   <div class="dtop"><b id="drawerTitle">服の種類</b><button type="button" class="close" id="drawerClose" aria-label="閉じる">×</button></div>
-  <div class="searchbox">
-    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>
-    <input id="q" type="search" placeholder="ブランド・名前・色でさがす" aria-label="服をさがす" enterkeyhint="search" autocomplete="off">
+  <div class="searchrow">
+    <div class="searchbox">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>
+      <input id="q" type="search" placeholder="ブランド・名前・色でさがす" aria-label="服をさがす" enterkeyhint="search" autocomplete="off" aria-controls="searchPanel" aria-expanded="false">
+    </div>
+    <button type="button" class="cancel" id="searchCancel">キャンセル</button>
+  </div>
+  <div class="filtersum" id="filterSum" hidden></div>
+  <div class="searchpanel" id="searchPanel" hidden>
+    <div class="chiphead">表示する服</div>
+    <div class="chips" id="statusChips"><button type="button" class="chip" data-status="own" aria-pressed="false">手元にある服</button><button type="button" class="chip" data-status="listed" aria-pressed="false">出品中</button><button type="button" class="chip" data-status="gone" aria-pressed="false">売却・手放した</button><button type="button" class="chip" data-status="" aria-pressed="false">すべて</button></div>
+    <div class="chiphead">並び順</div>
+    <div class="chips" id="sortChips"><button type="button" class="chip" data-sort="new" aria-pressed="false">登録が新しい順</button><button type="button" class="chip" data-sort="wearAsc" aria-pressed="false">着用が少ない順</button><button type="button" class="chip" data-sort="wearDesc" aria-pressed="false">着用が多い順</button><button type="button" class="chip" data-sort="last" aria-pressed="false">最後に着たのが古い順</button><button type="button" class="chip" data-sort="price" aria-pressed="false">金額が高い順</button><button type="button" class="chip" data-sort="cpw" aria-pressed="false">1回あたりが高い順</button></div>
+    <div class="panelacts"><button type="button" class="linkbtn" id="filterReset">リセット</button><button type="button" class="btn primary" id="searchDone">結果を見る</button></div>
   </div>
   <input type="hidden" id="fCat" value="">
   <div class="levels" id="levels">
@@ -320,24 +346,8 @@ pre.out{white-space:pre-wrap;background:var(--bg);padding:14px;font-family:inher
       <ul class="catlist" id="subList"></ul>
     </div>
   </div>
-  <div class="sec">
-    <label class="f" for="fStatus" style="margin-top:6px">表示する服</label>
-    <select id="fStatus">
-        <option value="own">手元にある服</option>
-        <option value="listed">出品中</option>
-        <option value="gone">売却・手放した</option>
-        <option value="">すべて</option>
-      </select>
-    <label class="f" for="sort">並び順</label>
-    <select id="sort">
-        <option value="new">登録が新しい順</option>
-        <option value="wearAsc">着用回数が少ない順</option>
-        <option value="wearDesc">着用回数が多い順</option>
-        <option value="last">最後に着たのが古い順</option>
-        <option value="price">金額が高い順</option>
-        <option value="cpw">着用単価が高い順</option>
-      </select>
-  </div>
+  <select id="fStatus" hidden><option value="own">手元にある服</option><option value="listed">出品中</option><option value="gone">売却・手放した</option><option value="">すべて</option></select>
+  <select id="sort" hidden><option value="new">登録が新しい順</option><option value="wearAsc">着用が少ない順</option><option value="wearDesc">着用が多い順</option><option value="last">最後に着たのが古い順</option><option value="price">金額が高い順</option><option value="cpw">1回あたりが高い順</option></select>
 </aside>
 
 <div class="detail" id="detail" aria-hidden="true">
@@ -732,6 +742,7 @@ function showLevel(group){
   setTimeout(() => (group ? $('#subList .on') || $('#subList button') : $('#catList .on'))?.focus({preventScroll: true}), 60);
 }
 function openDrawer(){
+  setSearching(false);
   openGroup = null; $('#levels').classList.remove('sub'); $('#lv1').inert = false; $('#lv2').inert = true;
   renderCatList();
   $('#drawer').classList.add('on'); $('#scrim').classList.add('on');
@@ -745,7 +756,7 @@ function closeDrawer(){
 $('#menuBtn').onclick = openDrawer;
 $('#drawerClose').onclick = closeDrawer;
 $('#scrim').onclick = closeDrawer;
-addEventListener('keydown', e => { if (e.key === 'Escape' && $('#drawer').classList.contains('on')) openGroup ? showLevel(null) : closeDrawer(); });
+addEventListener('keydown', e => { if (e.key !== 'Escape' || !$('#drawer').classList.contains('on')) return; if ($('#drawer').classList.contains('searching')) { $('#q').blur(); setSearching(false); } else if (openGroup) showLevel(null); else closeDrawer(); });
 function pickCat(e){
   const g = e.target.closest('[data-group]');
   if (g){ showLevel(g.dataset.group); return; }
@@ -756,7 +767,32 @@ function pickCat(e){
 $('#catList').onclick = pickCat;
 $('#subList').onclick = pickCat;
 $('#lvBack').onclick = () => showLevel(null);
-$('#q').addEventListener('keydown', e => { if (e.key === 'Enter'){ e.preventDefault(); e.target.blur(); window.scrollTo(0, 0); closeDrawer(); } });
+// 検索欄を押すと、文字の入力に加えて「表示する服」「並び順」でも絞り込めるパネルが開く
+const STATUS_LABEL = {own:'手元にある服', listed:'出品中', gone:'売却・手放した', '':'すべて'};
+function syncChips(){
+  const st = $('#fStatus').value, so = $('#sort').value;
+  document.querySelectorAll('#statusChips .chip').forEach(c => c.setAttribute('aria-pressed', String(c.dataset.status === st)));
+  document.querySelectorAll('#sortChips .chip').forEach(c => c.setAttribute('aria-pressed', String(c.dataset.sort === so)));
+  // 初期設定から変えているときだけ、検索欄の下に今の条件を小さく出す
+  const parts = [];
+  if (st !== 'own') parts.push(STATUS_LABEL[st]);
+  if (so !== 'new') parts.push($('#sort').selectedOptions[0].textContent);
+  const sum = $('#filterSum'); sum.textContent = parts.length ? '絞り込み：' + parts.join(' ・ ') : '';
+  sum.hidden = !parts.length || $('#drawer').classList.contains('searching');
+}
+function setSearching(on){
+  $('#drawer').classList.toggle('searching', on);
+  $('#searchPanel').hidden = !on; $('#q').setAttribute('aria-expanded', String(on));
+  $('#q').placeholder = on ? '名前・ブランド・色' : 'ブランド・名前・色でさがす';
+  syncChips();
+}
+$('#q').addEventListener('focus', () => setSearching(true));
+$('#q').addEventListener('keydown', e => { if (e.key === 'Enter'){ e.preventDefault(); e.target.blur(); } });
+$('#searchCancel').onclick = () => { $('#q').value = ''; renderCloset(); $('#q').blur(); setSearching(false); };
+$('#statusChips').onclick = e => { const c = e.target.closest('[data-status]'); if (!c) return; $('#fStatus').value = c.dataset.status; syncChips(); renderCatList(); renderCloset(); };
+$('#sortChips').onclick = e => { const c = e.target.closest('[data-sort]'); if (!c) return; $('#sort').value = c.dataset.sort; syncChips(); renderCloset(); };
+$('#filterReset').onclick = () => { $('#q').value = ''; $('#fStatus').value = 'own'; $('#sort').value = 'new'; syncChips(); renderCatList(); renderCloset(); };
+$('#searchDone').onclick = () => { $('#q').blur(); setSearching(false); window.scrollTo(0, 0); closeDrawer(); };
 $('#fStatus').addEventListener('input', renderCatList);
 // 左端から右へなぞっても開き、メニューを左へなぞると閉じる
 {

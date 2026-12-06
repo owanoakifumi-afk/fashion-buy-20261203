@@ -56,6 +56,11 @@ header .stats{color:var(--sub);font-size:11.5px;letter-spacing:.06em;text-align:
 .catlist button.empty-cat{color:var(--sub)}
 .drawer .sec{padding:8px 24px 0;margin-top:14px;border-top:1px solid var(--line)}
 .drawer{overflow-x:hidden}
+.searchbox{position:relative;margin:2px 24px 10px}
+.searchbox svg{position:absolute;left:12px;top:50%;transform:translateY(-50%);width:17px;height:17px;fill:none;stroke:var(--sub);stroke-width:1.3;stroke-linecap:round;pointer-events:none}
+.searchbox input{background:var(--soft);border:1px solid transparent;border-radius:2px;padding:10px 12px 10px 38px;font-size:16px;letter-spacing:.04em}
+.searchbox input:focus{border-color:var(--line);background:var(--card)}
+.searchbox input::placeholder{color:var(--sub);font-size:13.5px}
 .levels{display:flex;width:200%;align-items:flex-start;transition:transform .3s cubic-bezier(.2,.7,.2,1)}
 .levels.sub{transform:translateX(-50%)}
 .level{width:50%;flex:none}
@@ -303,6 +308,10 @@ pre.out{white-space:pre-wrap;background:var(--bg);padding:14px;font-family:inher
 <div class="scrim" id="scrim"></div>
 <aside class="drawer" id="drawer" aria-hidden="true" aria-label="服の種類">
   <div class="dtop"><b id="drawerTitle">服の種類</b><button type="button" class="close" id="drawerClose" aria-label="閉じる">×</button></div>
+  <div class="searchbox">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>
+    <input id="q" type="search" placeholder="ブランド・名前・色でさがす" aria-label="服をさがす" enterkeyhint="search" autocomplete="off">
+  </div>
   <input type="hidden" id="fCat" value="">
   <div class="levels" id="levels">
     <div class="level" id="lv1"><ul class="catlist" id="catList"></ul></div>
@@ -312,9 +321,7 @@ pre.out{white-space:pre-wrap;background:var(--bg);padding:14px;font-family:inher
     </div>
   </div>
   <div class="sec">
-    <label class="f" for="q">さがす</label>
-    <input id="q" type="search" placeholder="ブランド・名前・色">
-    <label class="f" for="fStatus">表示する服</label>
+    <label class="f" for="fStatus" style="margin-top:6px">表示する服</label>
     <select id="fStatus">
         <option value="own">手元にある服</option>
         <option value="listed">出品中</option>
@@ -652,7 +659,8 @@ function renderCloset(){
   };
   list.sort(sorters[so]);
   const box = $('#items');
-  $('#listCount').textContent = `${fc ? catLabel(fc) + '  ' : ''}${list.length}着`;
+  const qv = $('#q').value.trim();
+  $('#listCount').textContent = `${fc ? catLabel(fc) + '  ' : ''}${qv ? '「' + qv + '」  ' : ''}${list.length}着`;
   if (!list.length){
     box.innerHTML = items.length
       ? `<div class="empty" style="grid-column:1/-1">条件に合う服がありません</div>`
@@ -748,6 +756,7 @@ function pickCat(e){
 $('#catList').onclick = pickCat;
 $('#subList').onclick = pickCat;
 $('#lvBack').onclick = () => showLevel(null);
+$('#q').addEventListener('keydown', e => { if (e.key === 'Enter'){ e.preventDefault(); e.target.blur(); window.scrollTo(0, 0); closeDrawer(); } });
 $('#fStatus').addEventListener('input', renderCatList);
 // 左端から右へなぞっても開き、メニューを左へなぞると閉じる
 {

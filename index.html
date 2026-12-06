@@ -35,32 +35,47 @@ header .stats{color:var(--sub);font-size:11.5px;letter-spacing:.06em;text-align:
 .menu:active{background:var(--soft)}
 .menu svg{width:22px;height:22px;stroke:currentColor;stroke-width:1.3;stroke-linecap:round;fill:none}
 .menu[hidden]{display:none}
-/* 左から出てくるカテゴリのメニュー */
-.scrim{position:fixed;inset:0;z-index:40;background:rgba(40,36,30,.3);opacity:0;pointer-events:none;transition:opacity .28s}
-.scrim.on{opacity:1;pointer-events:auto}
-.drawer{position:fixed;top:0;bottom:0;left:0;z-index:41;width:min(300px,82vw);background:var(--bg);overflow-y:auto;
-  transform:translateX(-102%);transition:transform .3s cubic-bezier(.2,.7,.2,1);visibility:hidden;
-  padding:calc(18px + env(safe-area-inset-top)) 0 calc(28px + env(safe-area-inset-bottom))}
-.drawer.on{transform:none;visibility:visible}
-.drawer .dtop{display:flex;justify-content:space-between;align-items:center;padding:0 14px 8px 24px}
-.drawer .dtop b{font-size:13px;font-weight:500;letter-spacing:.2em}
-.drawer .close{width:44px;height:44px;border:0;background:none;color:var(--ink);font-size:22px;font-weight:300;cursor:pointer}
-.catlist{list-style:none;margin:0;padding:0}
-.catlist button{width:100%;display:flex;justify-content:space-between;align-items:center;border:0;background:none;font:inherit;font-size:14px;
-  letter-spacing:.1em;color:var(--ink);padding:14px 24px;cursor:pointer;text-align:left}
-.catlist button:active{background:var(--soft)}
-.catlist button .n{font-size:11.5px;color:var(--sub);font-variant-numeric:tabular-nums}
-.catlist button.on{font-weight:500}
-.catlist button.on::before{content:"";position:absolute;left:0;width:2px;height:22px;background:var(--ink)}
-.catlist li{position:relative}
-.catlist button.empty-cat{color:var(--sub)}
-.drawer .sec{padding:8px 24px 0;margin-top:14px;border-top:1px solid var(--line)}
-.drawer{overflow-x:hidden}
+/* 全画面のメニュー：三本線が同じ場所で×に変わり、画面全体がふわっと切り替わる */
+.menu path{transform-box:view-box;transform-origin:12px 12px;transition:transform .32s cubic-bezier(.2,.7,.2,1),opacity .2s}
+body.menu-open .menu .l1{transform:rotate(45deg) translateY(5px)}
+body.menu-open .menu .l2{opacity:0}
+body.menu-open .menu .l3{transform:rotate(-45deg) translateY(-5px)}
+body.menu-open{overflow:hidden}
+body.menu-open header{z-index:45}
+body.menu-open header .hl h1{opacity:0}
+header .hl h1{transition:opacity .2s}
+.drawer{position:fixed;inset:0;z-index:41;background:var(--bg);overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;
+  padding:calc(78px + env(safe-area-inset-top)) 0 calc(32px + env(safe-area-inset-bottom));
+  opacity:0;visibility:hidden;transition:opacity .26s ease,visibility 0s linear .26s}
+.drawer.on{opacity:1;visibility:visible;transition:opacity .26s ease}
+.drawer > *{transform:translateY(10px);transition:transform .4s cubic-bezier(.2,.7,.2,1)}
+.drawer.on > *{transform:none}
+.drawer.searching .menubody{display:none}
+.allbtn{display:flex;justify-content:space-between;align-items:baseline;width:calc(100% - 48px);margin:8px 24px 4px;border:0;background:none;font:inherit;
+  font-size:13px;letter-spacing:.14em;color:var(--ink);padding:10px 0;cursor:pointer;text-align:left}
+.allbtn.on{font-weight:500}
+.allbtn .n,.mlist .n{font-size:11.5px;color:var(--sub);letter-spacing:.04em;font-variant-numeric:tabular-nums;font-weight:400}
+.mtabs{position:relative;display:flex;gap:26px;overflow-x:auto;scrollbar-width:none;padding:14px 24px 0;border-bottom:1px solid var(--line)}
+.mtabs::-webkit-scrollbar{display:none}
+.mtabs button{flex:none;border:0;background:none;font:inherit;font-size:14px;letter-spacing:.16em;color:var(--sub);padding:6px 0 12px;cursor:pointer;transition:color .2s}
+.mtabs button.on{color:var(--ink)}
+.mtabs .ind{position:absolute;bottom:-1px;left:0;height:2px;background:var(--ink);width:0;transition:none;pointer-events:none}
+.mtrack{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain}
+.mtrack::-webkit-scrollbar{display:none}
+.mpanel{flex:0 0 100%;scroll-snap-align:start;scroll-snap-stop:always;padding:10px 0 0}
+.mlist{list-style:none;margin:0;padding:0}
+.mlist button{width:100%;display:flex;justify-content:space-between;align-items:baseline;border:0;background:none;font:inherit;font-size:15px;
+  letter-spacing:.14em;color:var(--ink);padding:13px 24px;cursor:pointer;text-align:left;transition:background .15s}
+.mlist button:active{background:var(--soft)}
+.mlist button.on{font-weight:500}
+.mlist button.on span:first-child{border-bottom:1px solid var(--ink);padding-bottom:2px}
+.mlist button.empty-cat{color:var(--sub)}
+@media (prefers-reduced-motion: reduce){.drawer,.drawer > *,.menu path{transition:none}}
 .searchrow{display:flex;align-items:center;gap:0;margin:2px 24px 10px}
 .searchbox{position:relative;flex:1;min-width:0;margin:0}
+.drawer.searching .searchrow .cancel{max-width:7em;padding:8px 0 8px 14px;opacity:1}
 .searchrow .cancel{flex:none;border:0;background:none;font:inherit;font-size:12.5px;letter-spacing:.06em;color:var(--ink);cursor:pointer;
   max-width:0;padding:0;overflow:hidden;white-space:nowrap;opacity:0;transition:max-width .25s,opacity .2s,padding .25s}
-.drawer.searching .searchrow .cancel{max-width:7em;padding:8px 0 8px 14px;opacity:1}
 .filtersum{margin:-4px 24px 8px;font-size:11px;color:var(--sub);letter-spacing:.06em}
 .searchpanel{padding:4px 24px 8px;animation:panelIn .22s ease-out}
 @keyframes panelIn{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
@@ -70,23 +85,11 @@ header .stats{color:var(--sub);font-size:11.5px;letter-spacing:.06em;text-align:
 .chip:active{background:var(--soft)}
 .chip[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
 .panelacts{display:flex;justify-content:space-between;align-items:center;margin-top:24px}
-.drawer.searching .levels{display:none}
 @media (prefers-reduced-motion: reduce){.searchpanel{animation:none}.searchrow .cancel{transition:none}}
 .searchbox svg{position:absolute;left:12px;top:50%;transform:translateY(-50%);width:17px;height:17px;fill:none;stroke:var(--sub);stroke-width:1.3;stroke-linecap:round;pointer-events:none}
 .searchbox input{background:var(--soft);border:1px solid transparent;border-radius:2px;padding:10px 12px 10px 38px;font-size:16px;letter-spacing:.04em}
 .searchbox input:focus{border-color:var(--line);background:var(--card)}
 .searchbox input::placeholder{color:var(--sub);font-size:13.5px}
-.levels{display:flex;width:200%;align-items:flex-start;transition:transform .3s cubic-bezier(.2,.7,.2,1)}
-.levels.sub{transform:translateX(-50%)}
-.level{width:50%;flex:none}
-.level[inert]{visibility:hidden}
-.levels.anim .level[inert]{visibility:visible}
-.catlist button .go{display:flex;align-items:center;gap:10px}
-.catlist button .chev{font-size:15px;color:var(--sub);font-weight:300;line-height:1}
-.backlv{border:0;background:none;font:inherit;font-size:12px;letter-spacing:.1em;color:var(--sub);padding:4px 24px 10px;cursor:pointer}
-@media (prefers-reduced-motion: reduce){.levels{transition:none}}
-.drawer .sec label.f{margin-top:14px}
-@media (prefers-reduced-motion: reduce){.drawer,.scrim{transition:none}}
 main{max-width:960px;margin:0 auto;padding:8px 24px 32px}
 nav.tabs{position:fixed;bottom:0;left:0;right:0;z-index:10;display:flex;background:var(--bg);
   border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
@@ -226,7 +229,7 @@ pre.out{white-space:pre-wrap;background:var(--bg);padding:14px;font-family:inher
 <body>
 <header>
   <div class="hl">
-    <button type="button" class="menu" id="menuBtn" aria-label="服の種類を選ぶ" aria-controls="drawer" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+    <button type="button" class="menu" id="menuBtn" aria-label="服の種類を選ぶ" aria-controls="drawer" aria-expanded="false"><svg viewBox="0 0 24 24"><path class="l1" d="M4 7h16"/><path class="l2" d="M4 12h16"/><path class="l3" d="M4 17h16"/></svg></button>
     <h1 id="hdrTitle">クローゼット</h1>
   </div>
 </header>
@@ -320,9 +323,7 @@ pre.out{white-space:pre-wrap;background:var(--bg);padding:14px;font-family:inher
 
 <button class="fab" id="fab" title="服を登録">＋</button>
 
-<div class="scrim" id="scrim"></div>
 <aside class="drawer" id="drawer" aria-hidden="true" aria-label="服の種類">
-  <div class="dtop"><b id="drawerTitle">服の種類</b><button type="button" class="close" id="drawerClose" aria-label="閉じる">×</button></div>
   <div class="searchrow">
     <div class="searchbox">
       <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>
@@ -339,12 +340,10 @@ pre.out{white-space:pre-wrap;background:var(--bg);padding:14px;font-family:inher
     <div class="panelacts"><button type="button" class="linkbtn" id="filterReset">リセット</button><button type="button" class="btn primary" id="searchDone">結果を見る</button></div>
   </div>
   <input type="hidden" id="fCat" value="">
-  <div class="levels" id="levels">
-    <div class="level" id="lv1"><ul class="catlist" id="catList"></ul></div>
-    <div class="level" id="lv2" inert>
-      <button type="button" class="backlv" id="lvBack">‹ 服の種類</button>
-      <ul class="catlist" id="subList"></ul>
-    </div>
+  <div class="menubody" id="menuBody">
+    <button type="button" class="allbtn" id="allBtn" data-cat=""><span>すべての服</span><span class="n" id="allCount"></span></button>
+    <div class="mtabs" id="menuTabs" role="tablist" aria-label="大きな分類"></div>
+    <div class="mtrack" id="menuTrack"></div>
   </div>
   <select id="fStatus" hidden><option value="own">手元にある服</option><option value="listed">出品中</option><option value="gone">売却・手放した</option><option value="">すべて</option></select>
   <select id="sort" hidden><option value="new">登録が新しい順</option><option value="wearAsc">着用が少ない順</option><option value="wearDesc">着用が多い順</option><option value="last">最後に着たのが古い順</option><option value="price">金額が高い順</option><option value="cpw">1回あたりが高い順</option></select>
@@ -712,61 +711,70 @@ function statusMatch(it){
   if (fs === 'gone') return st === 'sold' || st === 'gone';
   return true;
 }
-let openGroup = null;   // 2段目に開いている分類名
+// 大きな分類をタブで並べ、タブを押すか左右になぞると細かい種類が入れ替わる
+let menuIdx = 0;
 function renderCatList(){
   const cur = $('#fCat').value, pool = items.filter(statusMatch);
   const count = fc => pool.filter(i => matchCat(i, fc)).length;
-  const li = (attrs, label, n, on, chev) => `<li><button type="button" ${attrs} class="${on ? 'on' : ''}${n ? '' : ' empty-cat'}"><span>${label}</span><span class="go"><span class="n">${n}</span>${chev ? '<span class="chev" aria-hidden="true">›</span>' : ''}</span></button></li>`;
-  // 1段目：大きな分類。細かい種類が1つだけの分類はそのまま絞り込む
-  $('#catList').innerHTML = li('data-cat=""', 'すべて', count(''), !cur, false) + catGroups.map(g => {
-    const single = g.cats.length === 1;
-    const on = cur === 'g:' + g.name || g.cats.includes(cur);
-    return single ? li(`data-cat="${esc(g.cats[0])}"`, esc(g.name), count(g.cats[0]), on, false)
-                  : li(`data-group="${esc(g.name)}" aria-label="${esc(g.name)}の種類を開く"`, esc(g.name), count('g:' + g.name), on, true);
-  }).join('');
-  // 2段目：分類の中の細かい種類
-  const g = catGroups.find(x => x.name === openGroup);
-  if (g){
-    $('#subList').innerHTML = li(`data-cat="g:${esc(g.name)}"`, `${esc(g.name)}すべて`, count('g:' + g.name), cur === 'g:' + g.name, false)
-      + g.cats.map(c => li(`data-cat="${esc(c)}"`, esc(c), count(c), cur === c, false)).join('');
-  }
+  $('#allCount').textContent = count('');
+  $('#allBtn').classList.toggle('on', !cur);
+  $('#menuTabs').innerHTML = catGroups.map((g, i) =>
+    `<button type="button" role="tab" data-tab="${i}" aria-selected="${i === menuIdx}" class="${i === menuIdx ? 'on' : ''}">${esc(g.name)}</button>`).join('') + '<span class="ind" id="tabInd"></span>';
+  const li = (fc, label) => { const n = count(fc);
+    return `<li><button type="button" data-cat="${esc(fc)}" class="${cur === fc ? 'on' : ''}${n ? '' : ' empty-cat'}"><span>${label}</span><span class="n">${n}</span></button></li>`; };
+  $('#menuTrack').innerHTML = catGroups.map((g, i) => `<section class="mpanel" role="tabpanel" aria-label="${esc(g.name)}" data-panel="${i}"><ul class="mlist">
+      ${g.cats.length > 1 ? li('g:' + g.name, `${esc(g.name)}すべて`) : ''}${g.cats.map(c => li(c, esc(c))).join('')}</ul></section>`).join('');
   $('#hdrTitle').textContent = catLabel(cur) || 'クローゼット';
-  $('#drawerTitle').textContent = openGroup || '服の種類';
+  requestAnimationFrame(() => { $('#menuTrack').scrollLeft = menuIdx * $('#menuTrack').clientWidth; moveInd(); });
 }
-function showLevel(group){
-  openGroup = group; renderCatList();
-  const lv = $('#levels'); lv.classList.add('anim');
-  lv.classList.toggle('sub', !!group);
-  $('#lv1').inert = !!group; $('#lv2').inert = !group;
-  setTimeout(() => lv.classList.remove('anim'), 320);
-  setTimeout(() => (group ? $('#subList .on') || $('#subList button') : $('#catList .on'))?.focus({preventScroll: true}), 60);
+// 下線を、なぞっている指に合わせてタブの間でなめらかに動かす
+function moveInd(){
+  const tr = $('#menuTrack'), tabs = [...document.querySelectorAll('#menuTabs [data-tab]')], ind = $('#tabInd');
+  if (!tabs.length || !ind || !tr.clientWidth) return;
+  const pos = Math.max(0, Math.min(tabs.length - 1, tr.scrollLeft / tr.clientWidth));
+  const a = tabs[Math.floor(pos)], b = tabs[Math.ceil(pos)], t = pos - Math.floor(pos);
+  ind.style.left = (a.offsetLeft + (b.offsetLeft - a.offsetLeft) * t) + 'px';
+  ind.style.width = (a.offsetWidth + (b.offsetWidth - a.offsetWidth) * t) + 'px';
+  const idx = Math.round(pos);
+  if (idx !== menuIdx){
+    menuIdx = idx;
+    tabs.forEach((x, i) => { x.classList.toggle('on', i === idx); x.setAttribute('aria-selected', String(i === idx)); });
+    tabs[idx].scrollIntoView({block: 'nearest', inline: 'nearest'});
+  }
 }
+$('#menuTrack').addEventListener('scroll', () => requestAnimationFrame(moveInd), {passive: true});
+addEventListener('resize', () => { if ($('#drawer').classList.contains('on')){ $('#menuTrack').scrollLeft = menuIdx * $('#menuTrack').clientWidth; moveInd(); } });
+$('#menuTabs').onclick = e => {
+  const b = e.target.closest('[data-tab]'); if (!b) return;
+  const tr = $('#menuTrack');
+  tr.scrollTo({left: +b.dataset.tab * tr.clientWidth, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'});
+};
 function openDrawer(){
   setSearching(false);
-  openGroup = null; $('#levels').classList.remove('sub'); $('#lv1').inert = false; $('#lv2').inert = true;
+  const cur = $('#fCat').value;   // 今選んでいる種類の分類のタブから開く
+  const gi = catGroups.findIndex(g => cur === 'g:' + g.name || g.cats.includes(cur));
+  menuIdx = gi >= 0 ? gi : 0;
   renderCatList();
-  $('#drawer').classList.add('on'); $('#scrim').classList.add('on');
-  $('#drawer').setAttribute('aria-hidden', 'false'); $('#menuBtn').setAttribute('aria-expanded', 'true');
-  setTimeout(() => $('#catList .on')?.focus({preventScroll: true}), 50);
+  document.body.classList.add('menu-open');
+  $('#drawer').classList.add('on'); $('#drawer').scrollTop = 0;
+  $('#drawer').setAttribute('aria-hidden', 'false');
+  $('#menuBtn').setAttribute('aria-expanded', 'true'); $('#menuBtn').setAttribute('aria-label', 'メニューを閉じる');
 }
 function closeDrawer(){
-  $('#drawer').classList.remove('on'); $('#scrim').classList.remove('on');
-  $('#drawer').setAttribute('aria-hidden', 'true'); $('#menuBtn').setAttribute('aria-expanded', 'false');
+  document.body.classList.remove('menu-open');
+  $('#drawer').classList.remove('on'); $('#drawer').setAttribute('aria-hidden', 'true');
+  $('#menuBtn').setAttribute('aria-expanded', 'false'); $('#menuBtn').setAttribute('aria-label', '服の種類を選ぶ');
+  $('#q').blur();
 }
-$('#menuBtn').onclick = openDrawer;
-$('#drawerClose').onclick = closeDrawer;
-$('#scrim').onclick = closeDrawer;
-addEventListener('keydown', e => { if (e.key !== 'Escape' || !$('#drawer').classList.contains('on')) return; if ($('#drawer').classList.contains('searching')) { $('#q').blur(); setSearching(false); } else if (openGroup) showLevel(null); else closeDrawer(); });
+$('#menuBtn').onclick = () => $('#drawer').classList.contains('on') ? closeDrawer() : openDrawer();
+addEventListener('keydown', e => { if (e.key !== 'Escape' || !$('#drawer').classList.contains('on')) return; if ($('#drawer').classList.contains('searching')) { $('#q').blur(); setSearching(false); } else closeDrawer(); });
 function pickCat(e){
-  const g = e.target.closest('[data-group]');
-  if (g){ showLevel(g.dataset.group); return; }
   const b = e.target.closest('[data-cat]'); if (!b) return;
   $('#fCat').value = b.dataset.cat; renderCatList(); renderCloset(); window.scrollTo(0, 0);
-  setTimeout(closeDrawer, 140);   // 選んだことが一瞬見えてから閉じる
+  setTimeout(closeDrawer, 160);   // 選んだことが一瞬見えてから閉じる
 }
-$('#catList').onclick = pickCat;
-$('#subList').onclick = pickCat;
-$('#lvBack').onclick = () => showLevel(null);
+$('#menuTrack').onclick = pickCat;
+$('#allBtn').onclick = pickCat;
 // 検索欄を押すと、文字の入力に加えて「表示する服」「並び順」でも絞り込めるパネルが開く
 const STATUS_LABEL = {own:'手元にある服', listed:'出品中', gone:'売却・手放した', '':'すべて'};
 function syncChips(){
@@ -794,23 +802,6 @@ $('#sortChips').onclick = e => { const c = e.target.closest('[data-sort]'); if (
 $('#filterReset').onclick = () => { $('#q').value = ''; $('#fStatus').value = 'own'; $('#sort').value = 'new'; syncChips(); renderCatList(); renderCloset(); };
 $('#searchDone').onclick = () => { $('#q').blur(); setSearching(false); window.scrollTo(0, 0); closeDrawer(); };
 $('#fStatus').addEventListener('input', renderCatList);
-// 左端から右へなぞっても開き、メニューを左へなぞると閉じる
-{
-  let sx = null, sy = 0, from = '';
-  addEventListener('touchstart', e => {
-    const t = e.touches[0]; sx = null;
-    if (!$('#v-closet').classList.contains('on') || detailId || document.querySelector('dialog[open]')) return;
-    if ($('#drawer').classList.contains('on')){ sx = t.clientX; sy = t.clientY; from = 'drawer'; }
-    else if (t.clientX < 24){ sx = t.clientX; sy = t.clientY; from = 'edge'; }
-  }, {passive: true});
-  addEventListener('touchend', e => {
-    if (sx == null) return; const t = e.changedTouches[0], dx = t.clientX - sx, dy = Math.abs(t.clientY - sy);
-    if (dy < 60 && from === 'edge' && dx > 60) openDrawer();
-    if (dy < 60 && from === 'drawer' && dx < -60) closeDrawer();
-    if (dy < 60 && from === 'drawer' && dx > 60 && openGroup) showLevel(null);
-    sx = null;
-  }, {passive: true});
-}
 
 // ===================== 着用記録 =====================
 async function addWear(id, date = today()){
